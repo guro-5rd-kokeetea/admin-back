@@ -39,4 +39,23 @@ public class BranchService {
         long totalSales = productOrderService.getTodaysTotalSalesFromBranch(branch, date);
         return totalSales;
     }
+
+    /**
+     * 특정 지점의 주간 총 매출을 계산합니다.
+     * 해당 주의 일요일부터 토요일까지의 매출 합계를 반환합니다.
+     *
+     * @param branchId 매출을 조회할 지점의 ID
+     * @param today 기준이 되는 현재 날짜
+     * @return 해당 지점의 주간 총 매출액
+     * @throws CustomException 지점 ID가 유효하지 않은 경우 발생
+     */
+    public long getWeeksTotalSales(long branchId, LocalDate today) {
+        // 이번주의 시작 날짜 (일요일)
+        LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue());
+        // 이번주의 끝 날짜 (토요일)
+        LocalDate endDate = startDate.plusDays(6);
+        Branch branch = findBranchIdOrException(branchId);
+        long totalSales = productOrderService.getWeeksTotalSalesFromBranch(branch, startDate, endDate);
+        return totalSales;
+    }
 }

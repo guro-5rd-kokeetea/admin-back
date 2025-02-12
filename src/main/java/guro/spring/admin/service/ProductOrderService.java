@@ -18,6 +18,18 @@ public class ProductOrderService {
      * @return 지정된 지점과 날짜의 총 매출액을 long 값으로 반환
      */
     public long getTodaysTotalSalesFromBranch(Branch branch, LocalDate date) {
-        return productOrderRepo.getSalesFromDate(date, branch);
+        return productOrderRepo.getBranchSalesFromDate(date, branch);
+    }
+
+    /**
+     * 특정 지점의 특정 기간 동안의 총 매출액을 조회합니다.
+     *
+     * @param branch 총 매출을 계산할 지점 엔티티
+     * @param startDate 매출을 조회할 기간의 시작 날짜
+     * @param endDate 매출을 조회할 기간의 종료 날짜
+     * @return 지정된 지점과 기간의 총 매출액을 long 값으로 반환
+     */
+    public long getWeeksTotalSalesFromBranch(Branch branch, LocalDate startDate, LocalDate endDate) {
+        return productOrderRepo.getBranchSalesBetweenDates(branch, startDate, endDate);
     }
 }

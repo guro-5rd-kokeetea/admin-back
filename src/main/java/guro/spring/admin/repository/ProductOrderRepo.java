@@ -11,5 +11,8 @@ import guro.spring.admin.entity.ProductOrder;
 
 public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
     @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.orderDate = :date AND p.branch = :branch")
-    public Long getSalesFromDate(@Param("date") LocalDate date, @Param("branch") Branch branch);
+    public Long getBranchSalesFromDate(@Param("date") LocalDate date, @Param("branch") Branch branch);
+
+    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.branch = :branch AND p.orderDate BETWEEN :startDate AND :endDate")
+    public Long getBranchSalesBetweenDates(@Param("branch") Branch branch, @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 }
