@@ -35,6 +35,7 @@ public enum ErrorEnum {
     MEMBER_NOT_FOUND(404, "MEMBER_NOT_FOUND", "회원을 찾을 수 없습니다."),
     EMPLOYEE_NOT_FOUND(404, "EMPLOYEE_NOT_FOUND", "직원을 찾을 수 없습니다."),
     POSITION_NOT_FOUND(404, "POSITION_NOT_FOUND", "직책을 찾을 수 없습니다."),
+    EMPLOYEE_NOT_IN_BRANCH(400, "EMPLOYEE_NOT_IN_BRANCH", "해당 지점의 직원이 아닙니다."),
     ;
 
     public final int code;

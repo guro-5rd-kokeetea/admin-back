@@ -47,10 +47,15 @@ public class EmployeeService {
      * 직원 삭제 지점만 가능
      */
     @Transactional
-    public void deleteEmployee(long id) {
+    public void deleteEmployee(Branch branch, long id) {
         // 삭제할 직원 조회(없으면 예외 발생)
         Employee employee = employeeRepo.findById(id)
                 .orElseThrow(() -> new CustomException(ErrorEnum.EMPLOYEE_NOT_FOUND));
+
+        // 직원이 속한 지점이 맞는지 확인
+        if (!employee.getBranch().equals(branch)) {
+            throw new CustomException(ErrorEnum.EMPLOYEE_NOT_IN_BRANCH);
+        }
 
         // 직원 삭제
         employeeRepo.delete(employee);
