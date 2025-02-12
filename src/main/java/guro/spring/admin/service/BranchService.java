@@ -1,6 +1,7 @@
 package guro.spring.admin.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import guro.spring.admin.Utils;
@@ -108,5 +109,26 @@ public class BranchService {
         } catch (ArithmeticException e) {
             return 0;
         }
+    }
+
+    /**
+     * 특정 지점의 최근 12개월 동안의 월별 매출 총액을 조회합니다.
+     *
+     * @param branchId 조회할 지점의 ID
+     * @param today 12개월 기간을 계산하기 위한 기준 날짜
+     * @return 최근 달부터 12개월 전까지의 매출 총액 리스트
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 발생
+     */
+    public List<Long> getBranchSalesForLast12Months(long branchId, LocalDate today) {
+        Branch branch = findBranchIdOrException(branchId);
+        List<Long> salesList = new ArrayList<>();
+        // 최근 12개월 동안의 매출을 조회
+        for (int i = 0; i < 12; i++) {
+            LocalDate startDate = today.minusMonths(i).withDayOfMonth(1);
+            LocalDate endDate = today.minusMonths(i).withDayOfMonth(today.minusMonths(i).lengthOfMonth());
+            long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
+            salesList.add(totalSales);
+        }
+        return salesList;
     }
 }

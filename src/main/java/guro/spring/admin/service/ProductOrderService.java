@@ -1,6 +1,8 @@
 package guro.spring.admin.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.repository.ProductOrderRepo;
@@ -96,5 +98,23 @@ public class ProductOrderService {
             return 0;
         }
         return (double) (thisMonthSales - lastMonthSales) / lastMonthSales * 100;
+    }
+
+    /**
+     * 주어진 날짜로부터 최근 12개월 동안의 월별 매출 데이터를 조회합니다.
+     *
+     * @param today 최근 12개월을 계산하기 위한 기준 날짜
+     * @return 지난 12개월 동안의 월별 매출 총액을 담은 리스트입니다.
+     *         가장 최근 달부터 과거 순으로 정렬되어 있습니다. (인덱스 0 = 현재 달, 인덱스 11 = 12개월 전)
+     */
+    public List<Long> getMonthlySales(LocalDate today) {
+        List<Long> monthlySales = new ArrayList<>();
+        // 최근 12개월 간의 매출을 리스트에 추가
+        for (int i = 0; i < 12; i++) {
+            LocalDate date = today.minusMonths(i);
+            long sales = getMonthTotalSales(date);
+            monthlySales.add(sales);
+        }
+        return monthlySales;
     }
 }
