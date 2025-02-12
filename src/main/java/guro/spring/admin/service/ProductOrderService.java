@@ -53,4 +53,22 @@ public class ProductOrderService {
     public long getDateBetweenTotalSales(LocalDate startDate, LocalDate endDate) {
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
     }
+
+    // 이번주 동안의 전체 매출액
+    public long getWeekTotalSales(LocalDate today) {
+        // 이번주의 시작 날짜 (일요일)
+        LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue());
+        // 이번주의 끝 날짜 (토요일)
+        LocalDate endDate = startDate.plusDays(6);
+        return productOrderRepo.getSalesBetweenDates(startDate, endDate);
+    }
+
+    // 이번달 동안의 전체 매출액
+    public long getMonthTotalSales(LocalDate today) {
+        // 이번달의 시작 날짜
+        LocalDate startDate = today.withDayOfMonth(1);
+        // 이번달의 마지막 날짜
+        LocalDate endDate = today.withDayOfMonth(today.lengthOfMonth());
+        return productOrderRepo.getSalesBetweenDates(startDate, endDate);
+    }
 }
