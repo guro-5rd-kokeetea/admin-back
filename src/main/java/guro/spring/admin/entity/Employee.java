@@ -36,6 +36,11 @@ public class Employee {
         this.position = position;
     }
 
+    // 급여 업데이트
+    public void updateSalary(int newSalary) {
+        this.salary = newSalary;
+    }
+
     // 생성자 메소드
     @Builder
     public Employee(String name, String phone, Branch branch, Position position) {
