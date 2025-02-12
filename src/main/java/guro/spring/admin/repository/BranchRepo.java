@@ -3,6 +3,7 @@ package guro.spring.admin.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import java.util.List;
+import java.util.Optional;
 
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.dto.repo.BranchRepoDTO.BranchAndTotalSales;
@@ -34,4 +35,6 @@ public interface BranchRepo extends JpaRepository<Branch, Long> {
         LIMIT 10
         """)
     List<BranchAndTotalSales> findTop10ByOrderByBilledAmountDesc();
+
+    Optional<Branch> findByName(String name);
 }

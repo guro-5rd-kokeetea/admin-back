@@ -4,7 +4,11 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import guro.spring.admin.entity.Branch;
+import guro.spring.admin.entity.ProductOrder;
 import guro.spring.admin.repository.ProductOrderRepo;
 import lombok.RequiredArgsConstructor;
 
@@ -16,7 +20,7 @@ public class ProductOrderService {
      * 특정 지점의 특정 날짜 총 매출액을 조회합니다.
      *
      * @param branch 총 매출을 계산할 지점 엔티티
-     * @param date 매출을 조회할 특정 날짜
+     * @param date   매출을 조회할 특정 날짜
      * @return 지정된 지점과 날짜의 총 매출액을 long 값으로 반환
      */
     public long getDayTotalSalesFromBranch(Branch branch, LocalDate date) {
@@ -26,9 +30,9 @@ public class ProductOrderService {
     /**
      * 특정 지점의 특정 기간 동안의 총 매출액을 조회합니다.
      *
-     * @param branch 총 매출을 계산할 지점 엔티티
+     * @param branch    총 매출을 계산할 지점 엔티티
      * @param startDate 매출을 조회할 기간의 시작 날짜
-     * @param endDate 매출을 조회할 기간의 종료 날짜
+     * @param endDate   매출을 조회할 기간의 종료 날짜
      * @return 지정된 지점과 기간의 총 매출액을 long 값으로 반환
      */
     public long getDateBetweenTotalSalesFromBranch(Branch branch, LocalDate startDate, LocalDate endDate) {
@@ -49,14 +53,13 @@ public class ProductOrderService {
      * 특정 기간 동안의 전체 매출액을 조회합니다.
      *
      * @param startDate 매출을 조회할 기간의 시작 날짜
-     * @param endDate 매출을 조회할 기간의 종료 날짜
+     * @param endDate   매출을 조회할 기간의 종료 날짜
      * @return 지정된 기간의 총 매출액을 long 값으로 반환
      */
     public long getDateBetweenTotalSales(LocalDate startDate, LocalDate endDate) {
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
     }
 
-    
     /**
      * 주어진 날짜가 속한 주의 총 매출액을 계산합니다.
      * 주간 범위는 일요일부터 토요일까지입니다.
@@ -141,7 +144,7 @@ public class ProductOrderService {
             weeklySales.add(sales);
         }
         return weeklySales;
-    } 
+    }
 
     /**
      * 현재 연도의 1월부터 12월까지의 월별 매출액을 조회합니다.
@@ -158,5 +161,23 @@ public class ProductOrderService {
             yearlySales.add(sales);
         }
         return yearlySales;
+    }
+
+    public Page<ProductOrder> getOrdersFromBranch(Pageable pageable, Branch branch) {
+        return productOrderRepo.findAllByBranch(branch, pageable);
+    }
+
+    public Page<ProductOrder> getOrdersFromBranchBetweenDates(
+            Pageable pageable, Branch branch, LocalDate startDate, LocalDate endDate) {
+        return productOrderRepo.findAllByBranchAndDateBetween(branch, startDate, endDate, pageable);
+    }
+
+    public Page<ProductOrder> getOrders(Pageable pageable) {
+        return productOrderRepo.findAll(pageable);
+    }
+
+    public Page<ProductOrder> getOrdersBetweenDates(
+            Pageable pageable, LocalDate startDate, LocalDate endDate) {
+        return productOrderRepo.findAllByDateBetween(startDate, endDate, pageable);
     }
 }

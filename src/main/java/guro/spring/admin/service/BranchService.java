@@ -7,11 +7,14 @@ import java.util.List;
 import guro.spring.admin.Utils;
 import guro.spring.admin.dto.repo.BranchRepoDTO;
 import guro.spring.admin.entity.Branch;
+import guro.spring.admin.entity.ProductOrder;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.repository.BranchRepo;
 import lombok.RequiredArgsConstructor;
 
 import guro.spring.admin.exception.ErrorEnum;
+
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 @RequiredArgsConstructor
@@ -19,6 +22,7 @@ public class BranchService {
     private final ProductOrderService productOrderService;
     private final BranchRepo branchRepo;
     private final Utils utils;
+
     /**
      * ID로 지점을 찾거나 찾지 못할 경우 CustomException을 발생시킵니다.
      *
@@ -186,9 +190,73 @@ public class BranchService {
         return salesList;
     }
 
-    public void getOrdersFromConditions(
+    /**
+     * 특정 지점의 주문 내역을 페이지네이션하여 조회합니다.
+     * 날짜 범위가 지정된 경우 해당 기간의 주문만 조회하며,
+     * 날짜 범위가 지정되지 않은 경우 전체 주문을 조회합니다.
+     *
+     * @param pageable 페이지네이션 정보를 담은 객체
+     * @param branchId 조회할 지점의 ID
+     * @param startDate 조회 시작 날짜 (null 가능)
+     * @param endDate 조회 종료 날짜 (null 가능)
+     * @return 지점의 주문 내역을 담은 Page 객체
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     */
+    public Page<ProductOrder> getOrdersFromConditions(
         Pageable pageable, long branchId, LocalDate startDate, LocalDate endDate
     ) {
-        
+        Branch branch = findBranchIdOrException(branchId);
+        return getOrders(pageable, branch, startDate, endDate);
+    }
+
+    /**
+     * 관리자를 위한 주문 내역을 페이지네이션하여 조회합니다.
+     * 지점명과 날짜 범위를 기준으로 필터링된 주문을 반환합니다.
+     *
+     * @param pageable 페이지네이션 정보를 담은 객체
+     * @param startDate 조회 시작 날짜 (null 가능)
+     * @param endDate 조회 종료 날짜 (null 가능) 
+     * @param branchName 조회할 지점명 (null 가능)
+     * @return 필터링된 주문 내역을 담은 Page 객체
+     *         - 지점명이 존재하는 경우: 해당 지점의 주문만 반환
+     *         - 지점명이 없는 경우: 전체 지점의 주문 반환
+     *         - 날짜 범위가 지정된 경우: 해당 기간의 주문만 반환
+     *         - 날짜 범위가 없는 경우: 전체 기간의 주문 반환
+     */
+    public Page<ProductOrder> getOrdersFromConditionsForAdmin(
+        Pageable pageable, LocalDate startDate, LocalDate endDate, String branchName
+    ) {
+        Branch branch = branchRepo.findByName(branchName).orElse(null);
+        Page<ProductOrder> orders;
+
+        // 지점명이 존재하는 경우 해당 지점의 주문을 조회
+        if(branch != null) {
+            orders = getOrders(pageable, branch, startDate, endDate);
+        } else {
+            if (startDate == null || endDate == null) {
+                orders = productOrderService.getOrders(pageable);
+            } else {
+                orders = productOrderService.getOrdersBetweenDates(pageable, startDate, endDate);
+            }
+        }
+        return orders;
+    }
+
+    /**
+     * 지점의 주문 내역을 날짜 범위에 따라 페이지네이션하여 조회합니다.
+     * 날짜 범위가 지정되지 않은 경우 해당 지점의 전체 주문을 조회합니다.
+     *
+     * @param pageable 페이지네이션 정보를 담은 객체
+     * @param branch 주문을 조회할 지점 엔티티
+     * @param startDate 조회 시작 날짜 (null 가능)
+     * @param endDate 조회 종료 날짜 (null 가능)
+     * @return 지점의 주문 내역을 담은 Page 객체
+     */
+    private Page<ProductOrder> getOrders(Pageable pageable, Branch branch, LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            return productOrderService.getOrdersFromBranch(pageable, branch);
+        } else {
+            return productOrderService.getOrdersFromBranchBetweenDates(pageable, branch, startDate, endDate);
+        }
     }
 }
