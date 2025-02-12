@@ -28,4 +28,12 @@ public class Employee {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)
     private Position position; // 직급
+
+    // 직원 정보(이름, 연락처, 직책) 수정 메소드
+    public void updateEmployee(String name, String phone, Position position) {
+        this.name = name;
+        this.phone = phone;
+        this.position = position;
+    }
+
 }

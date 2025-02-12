@@ -2,6 +2,9 @@ package guro.spring.admin.service;
 
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Employee;
+import guro.spring.admin.entity.Position;
+import guro.spring.admin.exception.CustomException;
+import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.EmployeeRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,7 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EmployeeService {
     private final EmployeeRepo employeeRepo;
-    private final BranchService branchService;
+    private final PositionService positionService;
 
     /**
      * 특정 지점의 직원 목록 조회 (이름, 연락처, 직책)
@@ -21,5 +24,21 @@ public class EmployeeService {
     @Transactional(readOnly = true)
     public List<Employee> getEmployeesByBranch(Branch branch) {
         return employeeRepo.findByBranch(branch);
+    }
+
+    /**
+     * 직원 정보 수정 (이름, 연락처, 직책) 본사만 가능
+     */
+    @Transactional
+    public void updateEmployee(long id, String name, String phone, String positionName) {
+        // 정보를 수정할 직원 조회(없으면 예외 발생)
+        Employee employee = employeeRepo.findById(id)
+                .orElseThrow(() -> new CustomException(ErrorEnum.EMPLOYEE_NOT_FOUND));
+
+        // 유효한 직급인지 확인하고 수정할 직책명 저장
+        Position position = positionService.getPositionByName(positionName);
+
+        // 직원 정보 수정
+        employee.updateEmployee(name, phone, position);
     }
 }
