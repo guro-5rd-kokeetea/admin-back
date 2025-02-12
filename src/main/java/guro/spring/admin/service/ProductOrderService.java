@@ -163,19 +163,49 @@ public class ProductOrderService {
         return yearlySales;
     }
 
+    /**
+     * 특정 지점의 전체 주문 내역을 페이지네이션하여 조회합니다.
+     * 
+     * @param pageable 페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
+     * @param branch 주문을 조회할 지점 엔티티
+     * @return 해당 지점의 모든 주문을 페이지네이션하여 담은 Page 객체
+     */
     public Page<ProductOrder> getOrdersFromBranch(Pageable pageable, Branch branch) {
         return productOrderRepo.findAllByBranch(branch, pageable);
     }
 
+    /**
+     * 특정 지점의 주문 내역을 지정된 날짜 범위로 필터링하여 페이지네이션하여 조회합니다.
+     *
+     * @param pageable 페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
+     * @param branch 주문을 조회할 지점 엔티티
+     * @param startDate 조회 시작 날짜 
+     * @param endDate 조회 종료 날짜
+     * @return 지점의 필터링된 주문 내역을 담은 Page 객체
+     */
     public Page<ProductOrder> getOrdersFromBranchBetweenDates(
             Pageable pageable, Branch branch, LocalDate startDate, LocalDate endDate) {
         return productOrderRepo.findAllByBranchAndDateBetween(branch, startDate, endDate, pageable);
     }
 
+    /**
+     * 모든 주문 내역을 페이지네이션하여 조회합니다.
+     *
+     * @param pageable 페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
+     * @return 전체 주문 내역을 페이지네이션하여 담은 Page 객체
+     */
     public Page<ProductOrder> getOrders(Pageable pageable) {
         return productOrderRepo.findAll(pageable);
     }
 
+    /**
+     * 특정 날짜 범위의 주문 내역을 페이지네이션하여 조회합니다.
+     * 
+     * @param pageable 페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
+     * @param startDate 조회 시작 날짜
+     * @param endDate 조회 종료 날짜
+     * @return 해당 기간의 모든 주문을 페이지네이션하여 담은 Page 객체
+     */
     public Page<ProductOrder> getOrdersBetweenDates(
             Pageable pageable, LocalDate startDate, LocalDate endDate) {
         return productOrderRepo.findAllByDateBetween(startDate, endDate, pageable);
