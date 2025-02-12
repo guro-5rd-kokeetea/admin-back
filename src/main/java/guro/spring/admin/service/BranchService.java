@@ -5,20 +5,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 import guro.spring.admin.Utils;
+import guro.spring.admin.dto.repo.BranchRepoDTO;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.repository.BranchRepo;
 import lombok.RequiredArgsConstructor;
 
 import guro.spring.admin.exception.ErrorEnum;
-
+import org.springframework.data.domain.Pageable;
 
 @RequiredArgsConstructor
 public class BranchService {
     private final ProductOrderService productOrderService;
     private final BranchRepo branchRepo;
     private final Utils utils;
-
     /**
      * ID로 지점을 찾거나 찾지 못할 경우 CustomException을 발생시킵니다.
      *
@@ -89,7 +89,7 @@ public class BranchService {
      * 
      * @throws CustomException 해당 지점 ID가 존재하지 않는 경우
      */
-    public double getBranchMonthSalesIncreasePercentage(long branchId, LocalDate today) {
+    public double getMonthSalesIncreasePercentage(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
         List<LocalDate> dates = utils.getCurrentMonthDates(today);
         LocalDate curMonthStartDate = dates.get(0);
@@ -119,7 +119,7 @@ public class BranchService {
      * @return 최근 달부터 12개월 전까지의 매출 총액 리스트
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 발생
      */
-    public List<Long> getBranchSalesForLast12Months(long branchId, LocalDate today) {
+    public List<Long> getSalesForLast12Months(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
         // 최근 12개월 동안의 매출을 조회
@@ -135,9 +135,9 @@ public class BranchService {
     /**
      * 청구 금액을 기준으로 내림차순 정렬된 상위 10개 지점을 조회합니다.
      *
-     * @return 청구 금액이 가장 높은 순으로 정렬된 최대 10개의 {@link Branch} 엔티티 목록
+     * @return 청구 금액이 가장 높은 순으로 정렬된 최대 10개의 {@link BranchRepoDTO.BranchAndTotalSales} 엔티티 목록
      */
-    public List<Branch> getTop10ByOrderByBilledAmount() {
+    public List<BranchRepoDTO.BranchAndTotalSales> getTop10ByOrderByBilledAmount() {
         return branchRepo.findTop10ByOrderByBilledAmountDesc();
     }
 
@@ -150,7 +150,7 @@ public class BranchService {
      * @return 최근 주부터 5주 전까지의 주별 매출액 리스트
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
      */
-    public List<Long> getBranchSalesForLast5Weeks(long branchId, LocalDate today) {
+    public List<Long> getSalesForLast5Weeks(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
@@ -172,7 +172,7 @@ public class BranchService {
      *         리스트의 인덱스는 (월-1)을 의미합니다. (예: 인덱스 0 = 1월 매출)
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
      */
-    public List<Long> getBranchSalesForThisYear(long branchId, LocalDate today) {
+    public List<Long> getSalesForThisYear(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
         for (int i = 1; i <= 12; i++) {
@@ -184,5 +184,11 @@ public class BranchService {
             salesList.add(totalSales);
         }
         return salesList;
+    }
+
+    public void getOrdersFromConditions(
+        Pageable pageable, long branchId, LocalDate startDate, LocalDate endDate
+    ) {
+        
     }
 }
