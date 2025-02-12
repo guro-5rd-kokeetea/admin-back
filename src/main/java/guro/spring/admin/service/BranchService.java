@@ -36,7 +36,7 @@ public class BranchService {
      */
     public long getTodaysTotalSales(long branchId, LocalDate date) {
         Branch branch = findBranchIdOrException(branchId);
-        long totalSales = productOrderService.getTodaysTotalSalesFromBranch(branch, date);
+        long totalSales = productOrderService.getDayTotalSalesFromBranch(branch, date);
         return totalSales;
     }
 
@@ -49,13 +49,31 @@ public class BranchService {
      * @return 해당 지점의 주간 총 매출액
      * @throws CustomException 지점 ID가 유효하지 않은 경우 발생
      */
-    public long getWeeksTotalSales(long branchId, LocalDate today) {
+    public long getWeekTotalSales(long branchId, LocalDate today) {
         // 이번주의 시작 날짜 (일요일)
         LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue());
         // 이번주의 끝 날짜 (토요일)
         LocalDate endDate = startDate.plusDays(6);
         Branch branch = findBranchIdOrException(branchId);
-        long totalSales = productOrderService.getWeeksTotalSalesFromBranch(branch, startDate, endDate);
+        long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
+        return totalSales;
+    }
+
+    /**
+     * 특정 지점의 월간 총 매출액을 계산합니다.
+     * 
+     * @param branchId 매출을 조회할 지점의 ID
+     * @param today 조회 기준이 되는 날짜
+     * @return 해당 월의 총 매출액
+     * @throws CustomException 지점 ID가 존재하지 않는 경우
+     */
+    public long getMonthTotalSales(long branchId, LocalDate today) {
+        // 이번달의 시작 날짜
+        LocalDate startDate = today.withDayOfMonth(1);
+        // 이번달의 마지막 날짜
+        LocalDate endDate = today.withDayOfMonth(today.lengthOfMonth());
+        Branch branch = findBranchIdOrException(branchId);
+        long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
         return totalSales;
     }
 }
