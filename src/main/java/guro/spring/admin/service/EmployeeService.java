@@ -81,4 +81,21 @@ public class EmployeeService {
         employeeRepo.save(newEmployee);
     }
 
+    /**
+     * 특정 직원 상세 조회 (지점만 가능)
+     */
+    @Transactional(readOnly = true)
+    public Employee getEmployeeDetail(Branch branch, long id) {
+        // 직원 조회(없으면 예외 발생)
+        Employee employee = employeeRepo.findById(id)
+                .orElseThrow(() -> new CustomException(ErrorEnum.EMPLOYEE_NOT_FOUND));
+
+        // 직원이 속한 지점이 맞는지 확인
+        if (!employee.getBranch().equals(branch)) {
+            throw new CustomException(ErrorEnum.EMPLOYEE_NOT_IN_BRANCH);
+        }
+
+        return employee;
+    }
+
 }

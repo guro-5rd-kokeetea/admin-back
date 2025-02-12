@@ -7,7 +7,6 @@ import guro.spring.admin.enums.AttendanceStatus;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.AttendanceRepo;
-import guro.spring.admin.repository.EmployeeRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
