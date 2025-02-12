@@ -162,4 +162,27 @@ public class BranchService {
         }
         return salesList;
     }
+
+    /**
+     * 현재 연도의 1월부터 12월까지 각 월별 매출액을 조회합니다.
+     * 
+     * @param branchId 매출을 조회할 지점의 ID 
+     * @param today 현재 연도를 가져오기 위한 기준 날짜
+     * @return 1월부터 12월까지 순서대로 정렬된 월별 매출액 리스트.
+     *         리스트의 인덱스는 (월-1)을 의미합니다. (예: 인덱스 0 = 1월 매출)
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     */
+    public List<Long> getBranchSalesForThisYear(long branchId, LocalDate today) {
+        Branch branch = findBranchIdOrException(branchId);
+        List<Long> salesList = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            // utils.getMonthDates 사용
+            List<LocalDate> dates = utils.getMonthDates(today.getYear(), i);
+            LocalDate startDate = dates.get(0);
+            LocalDate endDate = dates.get(1);
+            long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
+            salesList.add(totalSales);
+        }
+        return salesList;
+    }
 }

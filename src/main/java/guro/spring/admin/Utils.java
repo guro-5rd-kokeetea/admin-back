@@ -58,4 +58,21 @@ public class Utils {
         dates.add(endDate);
         return dates;
     }
+
+    /**
+     * 특정 연도의 특정 월의 첫 날짜와 마지막 날짜를 포함하는 리스트를 반환합니다.
+     * 
+     * @param year 연도
+     * @param month 월 (1-12)
+     * @return 두 개의 LocalDate 객체를 포함하는 리스트:
+     *         - 첫 번째 요소: 해당 월의 첫 날
+     *         - 두 번째 요소: 해당 월의 마지막 날
+     */
+    public List<LocalDate> getMonthDates(int year, int month) {
+        List<LocalDate> dates = new ArrayList<>();
+        LocalDate date = LocalDate.of(year, month, 1);
+        dates.add(date);  // 첫 날
+        dates.add(date.withDayOfMonth(date.lengthOfMonth()));  // 마지막 날
+        return dates;
+    }
 }

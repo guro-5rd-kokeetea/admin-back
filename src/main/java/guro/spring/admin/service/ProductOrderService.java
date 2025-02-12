@@ -142,4 +142,21 @@ public class ProductOrderService {
         }
         return weeklySales;
     } 
+
+    /**
+     * 현재 연도의 1월부터 12월까지의 월별 매출액을 조회합니다.
+     *
+     * @param today 현재 연도를 가져오기 위한 기준 날짜
+     * @return 1월부터 12월까지 순서대로 정렬된 월별 매출액 리스트.
+     *         리스트의 인덱스는 (월-1)을 의미합니다. (예: 인덱스 0 = 1월 매출)
+     */
+    public List<Long> getYearlySales(LocalDate today) {
+        List<Long> yearlySales = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            LocalDate date = LocalDate.of(today.getYear(), i, 1);
+            long sales = getMonthTotalSales(date);
+            yearlySales.add(sales);
+        }
+        return yearlySales;
+    }
 }
