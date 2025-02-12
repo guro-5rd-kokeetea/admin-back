@@ -60,4 +60,24 @@ public class EmployeeService {
         // 직원 삭제
         employeeRepo.delete(employee);
     }
+
+    /**
+     * 직원 등록(이름, 연락처, 직책, 지점명) 지점만 가능
+     */
+    @Transactional
+    public void registerEmployee(Branch branch, String name, String phone, String positionName) {
+        // 유효한 직급인지 확인하고 등록할 직책명 저장
+        Position position = positionService.getPositionByName(positionName);
+
+        // 새 직원 등록
+        Employee newEmployee = Employee.builder()
+                .name(name)
+                .phone(phone)
+                .branch(branch)
+                .position(position)
+                .build();
+
+        // 새 직원 저장
+        employeeRepo.save(newEmployee);
+    }
 }

@@ -36,4 +36,13 @@ public class Employee {
         this.position = position;
     }
 
+    // 생성자 메소드
+    @Builder
+    public Employee(String name, String phone, Branch branch, Position position) {
+        this.name = name;
+        this.phone = phone;
+        this.position = position;
+        this.salary = position.getSalary(); // 직급의 기본 급여로 초기화
+        this.branch = branch;
+    }
 }
