@@ -1,7 +1,9 @@
 package guro.spring.admin.service;
 
 import java.time.LocalDate;
+import java.util.List;
 
+import guro.spring.admin.Utils;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.repository.BranchRepo;
@@ -14,6 +16,7 @@ import guro.spring.admin.exception.ErrorEnum;
 public class BranchService {
     private final ProductOrderService productOrderService;
     private final BranchRepo branchRepo;
+    private final Utils utils;
 
     /**
      * ID로 지점을 찾거나 찾지 못할 경우 CustomException을 발생시킵니다.
@@ -68,12 +71,42 @@ public class BranchService {
      * @throws CustomException 지점 ID가 존재하지 않는 경우
      */
     public long getMonthTotalSales(long branchId, LocalDate today) {
-        // 이번달의 시작 날짜
-        LocalDate startDate = today.withDayOfMonth(1);
-        // 이번달의 마지막 날짜
-        LocalDate endDate = today.withDayOfMonth(today.lengthOfMonth());
         Branch branch = findBranchIdOrException(branchId);
+        List<LocalDate> dates = utils.getCurrentMonthDates(today);
+        LocalDate startDate = dates.get(0);
+        LocalDate endDate = dates.get(1);
         long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
         return totalSales;
+    }
+
+    /**
+     * 특정 지점의 이번달과 저번달 매출을 비교하여 매출 증가율을 계산합니다.
+     * 
+     * @param branchId 매출 증가율을 계산할 지점의 ID
+     * @param today 기준이 되는 현재 날짜
+     * @return 매출 증가율 (백분율). 저번달 매출이 0인 경우 0을 반환
+     * 
+     * @throws CustomException 해당 지점 ID가 존재하지 않는 경우
+     */
+    public double getBranchMonthSalesIncreasePercentage(long branchId, LocalDate today) {
+        Branch branch = findBranchIdOrException(branchId);
+        List<LocalDate> dates = utils.getCurrentMonthDates(today);
+        LocalDate curMonthStartDate = dates.get(0);
+        LocalDate curMonthEndDate = dates.get(1);
+        
+        dates = utils.getPreviousMonthDates(today);
+        LocalDate prevMonthStartDate = dates.get(0);
+        LocalDate prevMonthEndDate = dates.get(1);
+        // 저번달 총 매출
+        long prevMonthSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, prevMonthStartDate, prevMonthEndDate);
+        // 이번달 총 매출
+        long curMonthSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, curMonthStartDate, curMonthEndDate);
+        // 매출 상승률
+        try {
+            double increasePercentage = (curMonthSales - prevMonthSales) * 100 / prevMonthSales;
+            return increasePercentage;
+        } catch (ArithmeticException e) {
+            return 0;
+        }
     }
 }

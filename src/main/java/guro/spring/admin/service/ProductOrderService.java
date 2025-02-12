@@ -54,7 +54,14 @@ public class ProductOrderService {
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
     }
 
-    // 이번주 동안의 전체 매출액
+    
+    /**
+     * 주어진 날짜가 속한 주의 총 매출액을 계산합니다.
+     * 주간 범위는 일요일부터 토요일까지입니다.
+     *
+     * @param today 주간 날짜 범위를 계산하기 위한 기준 날짜
+     * @return 주어진 날짜가 속한 주의 총 매출액
+     */
     public long getWeekTotalSales(LocalDate today) {
         // 이번주의 시작 날짜 (일요일)
         LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue());
@@ -63,12 +70,31 @@ public class ProductOrderService {
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
     }
 
-    // 이번달 동안의 전체 매출액
+    /**
+     * 해당 달의 총 매출액을 계산합니다.
+     * 
+     * @param today 매출 계산을 위한 기준 날짜
+     * @return 지정된 달의 총 매출액을 long 값으로 반환
+     */
     public long getMonthTotalSales(LocalDate today) {
         // 이번달의 시작 날짜
         LocalDate startDate = today.withDayOfMonth(1);
         // 이번달의 마지막 날짜
         LocalDate endDate = today.withDayOfMonth(today.lengthOfMonth());
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
+    }
+
+    // 저번달 대비 이번달 매출 상승률
+    public double getMonthSalesIncreaseRate(LocalDate today) {
+        // 이번달 매출
+        long thisMonthSales = getMonthTotalSales(today);
+        // 저번달 매출
+        LocalDate lastMonth = today.minusMonths(1);
+        long lastMonthSales = getMonthTotalSales(lastMonth);
+        // 저번달 매출이 0인 경우 0을 반환
+        if (lastMonthSales == 0) {
+            return 0;
+        }
+        return (double) (thisMonthSales - lastMonthSales) / lastMonthSales * 100;
     }
 }
