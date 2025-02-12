@@ -131,4 +131,13 @@ public class BranchService {
         }
         return salesList;
     }
+
+    /**
+     * 청구 금액을 기준으로 내림차순 정렬된 상위 10개 지점을 조회합니다.
+     *
+     * @return 청구 금액이 가장 높은 순으로 정렬된 최대 10개의 {@link Branch} 엔티티 목록
+     */
+    public List<Branch> getTop10ByOrderByBilledAmount() {
+        return branchRepo.findTop10ByOrderByBilledAmountDesc();
+    }
 }

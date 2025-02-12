@@ -1,5 +1,8 @@
 package guro.spring.admin.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import guro.spring.admin.enums.Authority;
 import guro.spring.admin.enums.BranchStatus;
 import jakarta.persistence.*;
@@ -38,4 +41,7 @@ public class Branch {
 
     @Column(nullable = false)
     private String devicePw; // 기기 비밀번호 (초기값: 1234)
+
+    @OneToMany(mappedBy = "branch", fetch = FetchType.LAZY)
+    private List<ProductOrder> productOrders = new ArrayList<>(); // 주문
 }
