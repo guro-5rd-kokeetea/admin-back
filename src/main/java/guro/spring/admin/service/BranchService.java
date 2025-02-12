@@ -85,16 +85,27 @@ public class BranchService {
     }
 
     /**
-     * 특정 지점의 이번달과 저번달 매출을 비교하여 매출 증가율을 계산합니다.
-     * 
+     * 지점의 전월 대비 매출 증가율을 계산합니다.
+     *
      * @param branchId 매출 증가율을 계산할 지점의 ID
-     * @param today 기준이 되는 현재 날짜
-     * @return 매출 증가율 (백분율). 저번달 매출이 0인 경우 0을 반환
-     * 
-     * @throws CustomException 해당 지점 ID가 존재하지 않는 경우
+     * @param today 기준 날짜
+     * @return 전월 대비 매출 증가율(백분율)
+     * @throws CustomException 지점을 찾을 수 없는 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
      */
     public double getMonthSalesIncreasePercentage(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
+        return calculateMonthSalesIncreaseRate(branch, today);
+    }
+
+    /**
+     * 특정 지점의 전월 대비 당월 매출 증가율을 계산합니다.
+     *
+     * @param branch 매출 증가율을 계산할 지점 엔티티
+     * @param today 기준이 되는 현재 날짜
+     * @return 전월 대비 매출 증가율(백분율). 
+     *         전월 매출이 0인 경우 또는 계산 중 ArithmeticException이 발생하는 경우 0을 반환
+     */
+    private double calculateMonthSalesIncreaseRate(Branch branch, LocalDate today) {
         List<LocalDate> dates = utils.getCurrentMonthDates(today);
         LocalDate curMonthStartDate = dates.get(0);
         LocalDate curMonthEndDate = dates.get(1);
@@ -258,5 +269,25 @@ public class BranchService {
         } else {
             return productOrderService.getOrdersFromBranchBetweenDates(pageable, branch, startDate, endDate);
         }
+    }
+
+    /**
+     * 특정 지점의 최근 12개월 동안의 월별 매출 증가율을 조회합니다.
+     * 각 월의 매출 증가율은 전월 대비 증감률을 계산한 값입니다.
+     *
+     * @param branchId 매출 증가율을 조회할 지점의 ID
+     * @param today 12개월 기간을 계산하기 위한 기준 날짜
+     * @return 최근 달부터 12개월 전까지의 매출 증가율 리스트 (단위: %)
+     *         리스트의 첫 번째 요소가 가장 최근 월의 증가율이며,
+     *         마지막 요소가 12개월 전의 증가율입니다.
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     */
+    public List<Double> getSalesGrowthRateForLast12Months(long branchId, LocalDate today) {
+        Branch branch = findBranchIdOrException(branchId);
+        List<Double> growthRateList = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            growthRateList.add(calculateMonthSalesIncreaseRate(branch, today.minusMonths(i)));
+        }
+        return growthRateList;
     }
 }
