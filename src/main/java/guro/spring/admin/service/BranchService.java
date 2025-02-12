@@ -18,7 +18,7 @@ public class BranchService {
     /**
      * ID로 지점을 찾거나 찾지 못할 경우 CustomException을 발생시킵니다.
      *
-     * @param branchId 찾고자 하는 지점의 I D
+     * @param branchId 찾고자 하는 지점의 ID
      * @return 찾은 지점 엔티티
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
      */
