@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import guro.spring.admin.dto.repo.AttendanceRepoDTO;
 import guro.spring.admin.entity.Attendance;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,17 +30,18 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
      * 요일별 근태 통계 조회 (오늘 제외)
      * - 요일별 출근, 지각, 조퇴, 결근 개수 및 전체 개수를 함께 가져옴
      */
+    // 동주가 한 버전
     @Query("""
-        SELECT 
-            FUNCTION('DAYOFWEEK', a.checkInTime) AS dayOfWeek, 
-            a.status AS status,
-            COUNT(a.id) AS count
+        SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$WeeklyAttendanceStats(
+            EXTRACT(DOW FROM a.checkInTime) AS dayOfWeek,
+            a.status AS status, 
+            COUNT(a.id) AS count)
         FROM Attendance a
-        WHERE FUNCTION('DATE', a.checkInTime) < :today
-        GROUP BY FUNCTION('DAYOFWEEK', a.checkInTime), a.status
-        ORDER BY FUNCTION('DAYOFWEEK', a.checkInTime)
+        WHERE DATE(a.checkInTime) < :today
+        GROUP BY EXTRACT(DOW FROM a.checkInTime), a.status
+        ORDER BY EXTRACT(DOW FROM a.checkInTime)
         """)
-    List<Object[]> findWeeklyAttendanceStatistics(@Param("today") LocalDate today);
+    List<AttendanceRepoDTO.WeeklyAttendanceStats> findWeeklyAttendanceStatistics(@Param("today") LocalDate today);
 
     /**
      * 전체 근태 개수 조회 (오늘 전까지)

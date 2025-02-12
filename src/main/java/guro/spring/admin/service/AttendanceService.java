@@ -1,5 +1,6 @@
 package guro.spring.admin.service;
 
+import guro.spring.admin.dto.repo.AttendanceRepoDTO;
 import guro.spring.admin.entity.Attendance;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Employee;
@@ -36,9 +37,9 @@ public class AttendanceService {
         }
 
         return attendanceRepo.findByEmployee(employee, pageable);
+         // 날짜, 출근/퇴근 시간, 상태를 저장할 수 있는 DTO 필요
     }
-    // 날짜, 출근/퇴근 시간, 상태를 저장할 수 있는 DTO 필요
-
+   
     /**
      * 특정 직원의 이번 달 근태 내역 조회
      */
@@ -67,7 +68,7 @@ public class AttendanceService {
         long totalAttendanceCount = attendanceRepo.countByCheckInTimeBefore(today);
 
         // 요일별 근태 통계 조회
-        List<Object[]> weeklyStatistics = attendanceRepo.findWeeklyAttendanceStatistics(today);
+        List<AttendanceRepoDTO.WeeklyAttendanceStats> weeklyStatistics = attendanceRepo.findWeeklyAttendanceStatistics(today);
 
         // 요일별 근태 통계를 Map으로 변환
         Map<DayOfWeek, Map<AttendanceStatus, Double>> percentageMap = new EnumMap<>(DayOfWeek.class);
@@ -82,10 +83,10 @@ public class AttendanceService {
         }
 
         // 통계 데이터 처리
-        for (Object[] row : weeklyStatistics) {
-            Integer dayOfWeekValue = (Integer) row[0]; // 요일 (MySQL/MariaDB 기준 1=일요일, 2=월요일, ..., 7=토요일)
-            AttendanceStatus status = (AttendanceStatus) row[1]; // 근태 상태
-            long count = ((Number) row[2]).longValue(); // 해당 상태를 가진 근태 데이터 개수
+        for (AttendanceRepoDTO.WeeklyAttendanceStats row : weeklyStatistics) {
+            Integer dayOfWeekValue = row.day(); // 요일 (MySQL/MariaDB 기준 1=일요일, 2=월요일, ..., 7=토요일)
+            AttendanceStatus status = row.status(); // 근태 상태
+            long count = row.count(); // 해당 상태를 가진 근태 데이터 개수
 
             // 요일 변환 (MySQL/MariaDB 기준 1=일요일, 2=월요일, ..., 7=토요일)
             // Java DayOfWeek 기준 1=월요일, 2=화요일, ..., 7=일요일
