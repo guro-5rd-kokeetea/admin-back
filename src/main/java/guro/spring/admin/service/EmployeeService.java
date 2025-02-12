@@ -24,6 +24,7 @@ public class EmployeeService {
     @Transactional(readOnly = true)
     public List<Employee> getEmployeesByBranch(Branch branch) {
         return employeeRepo.findByBranch(branch);
+        // 이름, 연락처, 직책만 조회하는 응답 DTO 필요
     }
 
     /**
@@ -40,5 +41,18 @@ public class EmployeeService {
 
         // 직원 정보 수정
         employee.updateEmployee(name, phone, position);
+    }
+
+    /**
+     * 직원 삭제 지점만 가능
+     */
+    @Transactional
+    public void deleteEmployee(long id) {
+        // 삭제할 직원 조회(없으면 예외 발생)
+        Employee employee = employeeRepo.findById(id)
+                .orElseThrow(() -> new CustomException(ErrorEnum.EMPLOYEE_NOT_FOUND));
+
+        // 직원 삭제
+        employeeRepo.delete(employee);
     }
 }
