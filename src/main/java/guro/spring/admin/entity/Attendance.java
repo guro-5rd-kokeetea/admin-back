@@ -2,6 +2,7 @@ package guro.spring.admin.entity;
 
 import java.time.LocalDateTime;
 
+import guro.spring.admin.enums.AttendanceStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -27,7 +28,10 @@ public class Attendance {
     @Column(nullable = true)
     private LocalDateTime checkOutTime; // 퇴근 시간
 
+    @Column(nullable = false)
+    private AttendanceStatus status; // 근태 상태
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)
-    private Employee employee; // 외래 키 (employee : attendance = N : 1)    
+    private Employee employee; // 외래 키 (employee : attendance = N : 1)
 }
