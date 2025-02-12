@@ -30,7 +30,7 @@ public class BranchService {
      * @return 찾은 지점 엔티티
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
      */
-    private Branch findBranchIdOrException(long branchId) {
+    public Branch findBranchIdOrException(long branchId) {
         return branchRepo.findById(branchId).orElseThrow(() -> new CustomException(ErrorEnum.BRANCH_NOT_FOUND));
     }
 
