@@ -140,4 +140,26 @@ public class BranchService {
     public List<Branch> getTop10ByOrderByBilledAmount() {
         return branchRepo.findTop10ByOrderByBilledAmountDesc();
     }
+
+    /**
+     * 특정 지점의 최근 5주간의 주별 매출액을 조회합니다.
+     * 현재 주를 포함하여 이전 4주의 매출액을 리스트로 반환합니다.
+     * 
+     * @param branchId 매출을 조회할 지점의 ID
+     * @param today 5주 기간을 계산하기 위한 기준 날짜
+     * @return 최근 주부터 5주 전까지의 주별 매출액 리스트
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     */
+    public List<Long> getBranchSalesForLast5Weeks(long branchId, LocalDate today) {
+        Branch branch = findBranchIdOrException(branchId);
+        List<Long> salesList = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            List<LocalDate> dates = utils.getWeekDates(today.minusWeeks(i));
+            LocalDate startDate = dates.get(0);
+            LocalDate endDate = dates.get(1);
+            long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
+            salesList.add(totalSales);
+        }
+        return salesList;
+    }
 }

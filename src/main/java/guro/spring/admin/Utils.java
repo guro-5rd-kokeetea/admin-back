@@ -41,4 +41,21 @@ public class Utils {
         dates.add(endDate);
         return dates;
     }
+
+    /**
+     * 주어진 날짜가 속한 주의 시작일(월요일)과 종료일(일요일)을 반환합니다.
+     *
+     * @param today 기준이 되는 날짜
+     * @return 두 개의 LocalDate 객체를 포함하는 리스트:
+     *         index 0: 해당 주의 월요일 날짜
+     *         index 1: 해당 주의 일요일 날짜
+     */
+    public List<LocalDate> getWeekDates(LocalDate today) {
+        List<LocalDate> dates = new ArrayList<>();
+        LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue() - 1);
+        LocalDate endDate = startDate.plusDays(6);
+        dates.add(startDate);
+        dates.add(endDate);
+        return dates;
+    }
 }

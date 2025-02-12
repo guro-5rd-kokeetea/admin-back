@@ -86,7 +86,14 @@ public class ProductOrderService {
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
     }
 
-    // 저번달 대비 이번달 매출 상승률
+    /**
+     * 현재 달과 이전 달의 매출을 비교하여 매출 증가율을 계산합니다.
+     * 이전 달의 매출이 0원인 경우 증가율을 0%로 반환합니다.
+     *
+     * @param today 기준이 되는 현재 날짜
+     * @return 매출 증가율(%). 양수는 증가, 음수는 감소를 나타냅니다.
+     *         예) 10.5는 10.5% 증가, -5.0은 5% 감소를 의미
+     */
     public double getMonthSalesIncreaseRate(LocalDate today) {
         // 이번달 매출
         long thisMonthSales = getMonthTotalSales(today);
@@ -117,4 +124,22 @@ public class ProductOrderService {
         }
         return monthlySales;
     }
+
+    /**
+     * 주어진 날짜로부터 최근 5주 동안의 주별 매출 데이터를 조회합니다.
+     *
+     * @param today 최근 5주를 계산하기 위한 기준 날짜
+     * @return 지난 5주 동안의 주별 매출 총액을 담은 리스트입니다.
+     *         가장 최근 주부터 과거 순으로 정렬되어 있습니다. (인덱스 0 = 현재 주, 인덱스 4 = 5주 전)
+     */
+    public List<Long> getWeeklySales(LocalDate today) {
+        List<Long> weeklySales = new ArrayList<>();
+        // 최근 5주 간의 매출을 리스트에 추가
+        for (int i = 0; i < 5; i++) {
+            LocalDate date = today.minusWeeks(i);
+            long sales = getWeekTotalSales(date);
+            weeklySales.add(sales);
+        }
+        return weeklySales;
+    } 
 }
