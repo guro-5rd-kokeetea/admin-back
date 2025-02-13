@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -80,4 +81,13 @@ public class StockOrderService {
         stockOrder.updateStatus(StockOrderStatus.반려);
         stockOrderRepo.save(stockOrder);
     }
+
+    /**
+     * 전체 지점의 분기별 발주 요청 재고 수량 조회
+     */
+    @Transactional(readOnly = true)
+    public List<StockOrderRepoDTO.QuarterlyStockOrderStats> findQuarterlyStockOrdersForAllBranches() {
+        return stockOrderRepo.findQuarterlyStockOrdersForAllBranches();
+    }
+
 }

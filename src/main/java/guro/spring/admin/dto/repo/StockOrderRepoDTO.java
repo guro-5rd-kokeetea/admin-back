@@ -11,12 +11,21 @@ public class StockOrderRepoDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public static record StockOrderStats (
-            String branchName,       // 지점 이름(본사 조회 시 null)
+            String branchName,       // 지점 이름(본사 조회 시 사용)
             Long id,               // 발주 번호
             LocalDate createdAt,    // 발주일
             String ingredientName,  // 재료 이름
             int quantity,           // 신청 수량
             int payment,            // 총 금액
             StockOrderStatus status // 발주 상태
+    ) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public static record QuarterlyStockOrderStats (
+            String branchName,       // 지점 이름
+            String quarter,          // 분기
+            String ingredientName,  // 재료 이름
+            Long totalQuantity     // 해당 재료의 총 발주 요청 수량
     ) {}
 }
