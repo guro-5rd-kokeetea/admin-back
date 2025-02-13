@@ -24,7 +24,7 @@ public interface BranchInventoryRepo extends JpaRepository<BranchInventory, Long
     List<BranchInventoryRepoDTO.BranchInventoryStats> findInventoryByBranch(@Param("branch") Branch branch);
 
     /**
-     * 본사에서 전체 지점의 재고 목록 조회 (지점 이름, 재료 이름, 수량, 재료 단가)
+     * 전체 지점의 재고 목록 조회 (지점 이름, 재료 이름, 수량, 재료 단가) 본사 전용
      */
     @Query("""
         SELECT new guro.spring.admin.dto.repo.BranchInventoryRepoDTO.BranchInventoryStats(

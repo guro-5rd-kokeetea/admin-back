@@ -20,7 +20,7 @@ public class BranchInventoryService {
      * - 특정 지점이 NULL이면 전체 지점의 재고 목록 반환 (본사 기준)
      */
     @Transactional(readOnly = true)
-    public List<BranchInventoryRepoDTO.BranchInventoryStats> getBranchInventoryByBranch(Branch branch) {
+    public List<BranchInventoryRepoDTO.BranchInventoryStats> getBranchInventories(Branch branch) {
         return (branch != null)
                 ? branchInventoryRepo.findInventoryByBranch(branch)  // 특정 지점 재고 조회
                 : branchInventoryRepo.findAllBranchInventories();   // 전체 지점 재고 조회 (본사)
