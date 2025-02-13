@@ -49,6 +49,7 @@ public class StockOrderService {
     }
 
     /**
+     * 15번
      * 발주 승인 (본사만 가능)
      */
     @Transactional
@@ -65,6 +66,7 @@ public class StockOrderService {
     }
 
     /**
+     * 16번
      * 발주 반려 (본사만 가능)
      */
     @Transactional
@@ -81,6 +83,7 @@ public class StockOrderService {
     }
 
     /**
+     * 36번
      * 전체 지점의 분기별 발주 요청 재고 수량 조회
      */
     @Transactional(readOnly = true)
