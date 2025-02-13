@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import guro.spring.admin.Utils;
+import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
 import guro.spring.admin.dto.repo.BranchRepoDTO;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.ProductOrder;
@@ -22,6 +23,7 @@ public class BranchService {
     private final ProductOrderService productOrderService;
     private final BranchRepo branchRepo;
     private final Utils utils;
+    private final BranchInventoryService branchInventoryService;
 
     /**
      * ID로 지점을 찾거나 찾지 못할 경우 CustomException을 발생시킵니다.
@@ -290,4 +292,16 @@ public class BranchService {
         }
         return growthRateList;
     }
+
+    /**
+     * 지점의 재고 목록 조회 (지점만 조회 가능)
+     * @param branchId 조회할 지점의 ID (null 가능)
+     *                 - 지점 ID가 null인 경우 본사 기준으로 전체 지점의 재고 목록을 조회
+     * @return 지점의 재고 목록
+     */
+    public List<BranchInventoryRepoDTO.BranchInventoryStats> getBranchInventoryByBranch(long branchId) {
+        Branch branch = findBranchIdOrException(branchId);
+        return branchInventoryService.getBranchInventoryByBranch(branch);
+    }
+
 }
