@@ -31,7 +31,8 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
      * - 요일별 출근, 지각, 조퇴, 결근 개수 및 전체 개수를 함께 가져옴
      */
     // 동주가 한 버전
-    @Query("""
+    // 02-12
+    /*@Query("""
         SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$WeeklyAttendanceStats(
             EXTRACT(DOW FROM a.checkInTime) AS dayOfWeek,
             a.status AS status, 
@@ -40,6 +41,18 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
         WHERE DATE(a.checkInTime) < :today
         GROUP BY EXTRACT(DOW FROM a.checkInTime), a.status
         ORDER BY EXTRACT(DOW FROM a.checkInTime)
+        """)*/
+    // 02-13 수정
+    @Query("""
+        SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$WeeklyAttendanceStats(
+            FUNCTION('DAYOFWEEK', a.checkInTime),
+            a.status, 
+            COUNT(a.id)
+        )
+        FROM Attendance a
+        WHERE FUNCTION('DATE', a.checkInTime) < :today
+        GROUP BY FUNCTION('DAYOFWEEK', a.checkInTime), a.status
+        ORDER BY FUNCTION('DAYOFWEEK', a.checkInTime)
         """)
     List<AttendanceRepoDTO.WeeklyAttendanceStats> findWeeklyAttendanceStatistics(@Param("today") LocalDate today);
 

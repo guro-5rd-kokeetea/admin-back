@@ -11,6 +11,7 @@ import guro.spring.admin.dto.repo.StockOrderRepoDTO;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Ingredient;
 import guro.spring.admin.entity.ProductOrder;
+import guro.spring.admin.enums.BranchStatus;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.repository.BranchRepo;
 import lombok.RequiredArgsConstructor;
@@ -323,14 +324,74 @@ public class BranchService {
     /**
      * 특정 지점에서 발주 요청 (지점만 가능)
      * @param branchId 발주 요청을 하는 지점의 ID
-     * @param createdAt 발주 생성일
      * @param ingredientId 발주할 재료의 ID
      * @param quantity 발주 수량
      * @throws CustomException 지점 ID 또는 재료 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND 또는 ErrorEnum.INGREDIENT_NOT_FOUND와 함께 발생
      */
-    public void requestStockOrder(long branchId, LocalDate createdAt, long ingredientId, int quantity) {
+    public void requestStockOrder(long branchId, long ingredientId, int quantity) {
         Branch branch = findBranchIdOrException(branchId);
         Ingredient ingredient = ingredientService.findIngredientIdOrException(ingredientId);
-        stockOrderService.requestStockOrder(branch, createdAt, ingredient, quantity);
+        stockOrderService.requestStockOrder(branch, ingredient, quantity);
+    }
+
+    /**
+     * 전체 지점 수 조회
+     * @return 전체 지점 수
+     */
+    public long getAllBranchCount() {
+        return branchRepo.count();
+    }
+
+    /**
+     * 전체 지점 조회
+     * @return 전체 지점 목록
+     */
+    public List<BranchRepoDTO.BranchInfo> getAllBranches() {
+        return branchRepo.findAllBranches();
+    }
+
+    /**
+     * 특정 지점 상세보기
+     * @param branchId 조회할 지점의 ID
+     * @return 지점 상세 정보
+     * @throws CustomException 지점 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     */
+    public BranchRepoDTO.BranchDetail getBranchDetail(long branchId) {
+        findBranchIdOrException(branchId); // 지점 ID 유효성 검사
+        return branchRepo.findBranchDetailById(branchId);
+    }
+
+    /**
+     * 특정 지점 정보 수정(지점명, 연락처, 상태)
+     * @param branchId 수정할 지점의 ID
+     * @param name 지점명
+     * @param phone 연락처
+     * @param status 상태
+     */
+    public void updateBranch(long branchId, String name, String phone, BranchStatus status) {
+        Branch branch = findBranchIdOrException(branchId);
+        branch.updateBranch(name, phone, status);
+    }
+
+    /**
+     * 지점 등록 (본사만 가능)
+     * @param email 이메일
+     * @param password 비밀번호
+     * @param name 지점명
+     * @param address 주소
+     * @param phone 연락처
+     * @param status 상태
+     *
+     */
+    public void registerBranch(String email, String password, String name, String address, String phone, BranchStatus status) {
+        Branch branch = Branch.builder()
+                .email(email)
+                .password(password)
+                .name(name)
+                .address(address)
+                .phone(phone)
+                .status(status)
+                .build();
+        branchRepo.save(branch);
     }
 }

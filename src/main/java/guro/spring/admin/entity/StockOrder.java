@@ -41,11 +41,11 @@ public class StockOrder {
 
     // 생성자
     @Builder
-    public StockOrder(int quantity, int payment, LocalDate createdAt, Ingredient ingredient, Branch branch) {
+    public StockOrder(int quantity, int payment, Ingredient ingredient, Branch branch) {
         this.quantity = quantity;
         this.stockOrderStatus = StockOrderStatus.대기;
         this.payment = payment;
-        this.createdAt = createdAt;
+        this.createdAt = LocalDate.now();
         this.ingredient = ingredient;
         this.branch = branch;
     }

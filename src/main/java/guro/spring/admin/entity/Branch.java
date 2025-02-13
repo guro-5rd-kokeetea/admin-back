@@ -20,7 +20,7 @@ public class Branch {
     private String email; // 이메일
 
     @Column(nullable = false)
-    private String password; // 비밀번혼
+    private String password; // 비밀번호
 
     @Column(nullable = false)
     private String name; // 지점 이름
@@ -33,7 +33,7 @@ public class Branch {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Authority authority; // 권한 : ROLE_USER, ROLE_ADMIN
+    private Authority authority; // 권한 : USER, ADMIN
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -44,4 +44,24 @@ public class Branch {
 
     @OneToMany(mappedBy = "branch", fetch = FetchType.LAZY)
     private List<ProductOrder> productOrders = new ArrayList<>(); // 주문
+
+    // 생성자
+    @Builder
+    public Branch(String email, String password, String name, String address, String phone, BranchStatus status) {
+        this.email = email;
+        this.password = password;
+        this.name = name;
+        this.address = address;
+        this.phone = phone;
+        this.authority = Authority.USER;
+        this.status = status;
+        this.devicePw = "1234";
+    }
+
+    // 지점 정보 수정(상태, 지점명, 연락처)
+    public void updateBranch(String name, String phone, BranchStatus status) {
+        this.status = status;
+        this.name = name;
+        this.phone = phone;
+    }
 }

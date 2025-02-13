@@ -1,5 +1,6 @@
 package guro.spring.admin.repository;
 
+import guro.spring.admin.dto.repo.BranchRepoDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import java.util.List;
@@ -37,4 +38,34 @@ public interface BranchRepo extends JpaRepository<Branch, Long> {
     List<BranchAndTotalSales> findTop10ByOrderByBilledAmountDesc();
 
     Optional<Branch> findByName(String name);
+
+    /**
+     * 전체 지점 수 조회 (본사 전용)
+     */
+    long count();
+
+    /**
+     * 전체 지점 조회 (본사 전용)
+     */
+    @Query("""
+        SELECT new guro.spring.admin.dto.repo.BranchRepoDTO$BranchInfo(
+            b.email, b.name, b.address, b.phone
+        )
+        FROM Branch b
+       """)
+    List<BranchRepoDTO.BranchInfo> findAllBranches();
+
+    /**
+     * 특정 지점 상세보기
+     */
+    @Query("""
+            SELECT new guro.spring.admin.dto.repo.BranchRepoDTO$BranchDetail(
+                b.email, b.name, b.address, b.phone, b.status
+            )
+            FROM Branch b
+            WHERE b.id = :id
+            """)
+    BranchRepoDTO.BranchDetail findBranchDetailById(long id);
+
+
 }

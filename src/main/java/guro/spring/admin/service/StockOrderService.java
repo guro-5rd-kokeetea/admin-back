@@ -38,11 +38,10 @@ public class StockOrderService {
      * 특정 지점에서 발주 요청
      */
     @Transactional
-    public void requestStockOrder(Branch branch, LocalDate createdAt, Ingredient ingredient, int quantity) {
+    public void requestStockOrder(Branch branch, Ingredient ingredient, int quantity) {
         StockOrder stockOrder = StockOrder.builder()
                 .quantity(quantity)
                 .payment(ingredient.getPrice() * quantity)
-                .createdAt(createdAt)
                 .ingredient(ingredient)
                 .branch(branch)
                 .build();
