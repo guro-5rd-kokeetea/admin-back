@@ -29,8 +29,8 @@ public interface BranchRepo extends JpaRepository<Branch, Long> {
         ) 
         FROM Branch b 
         JOIN b.productOrders po 
-        WHERE MONTH(po.date) = MONTH(CURRENT_DATE) 
-        AND YEAR(po.date) = YEAR(CURRENT_DATE) 
+        WHERE EXTRACT(MONTH FROM po.date) = EXTRACT(MONTH FROM CURRENT_TIMESTAMP)
+        AND EXTRACT(YEAR FROM po.date) = EXTRACT(YEAR FROM CURRENT_TIMESTAMP)
         GROUP BY b.name
         ORDER BY SUM(po.billedAmount) DESC 
         LIMIT 10

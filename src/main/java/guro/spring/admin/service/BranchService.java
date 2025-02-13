@@ -20,6 +20,7 @@ import guro.spring.admin.exception.ErrorEnum;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 public class BranchService {
@@ -368,9 +369,11 @@ public class BranchService {
      * @param phone 연락처
      * @param status 상태
      */
+    @Transactional
     public void updateBranch(long branchId, String name, String phone, BranchStatus status) {
         Branch branch = findBranchIdOrException(branchId);
         branch.updateBranch(name, phone, status);
+        branchRepo.save(branch);
     }
 
     /**
@@ -381,8 +384,8 @@ public class BranchService {
      * @param address 주소
      * @param phone 연락처
      * @param status 상태
-     *
      */
+    @Transactional
     public void registerBranch(String email, String password, String name, String address, String phone, BranchStatus status) {
         Branch branch = Branch.builder()
                 .email(email)
