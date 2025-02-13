@@ -9,6 +9,7 @@ import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
 import guro.spring.admin.dto.repo.BranchRepoDTO;
 import guro.spring.admin.dto.repo.StockOrderRepoDTO;
 import guro.spring.admin.entity.Branch;
+import guro.spring.admin.entity.Ingredient;
 import guro.spring.admin.entity.ProductOrder;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.repository.BranchRepo;
@@ -26,6 +27,7 @@ public class BranchService {
     private final Utils utils;
     private final BranchInventoryService branchInventoryService;
     private final StockOrderService stockOrderService;
+    private final IngredientService ingredientService;
 
     /**
      * ID로 지점을 찾거나 찾지 못할 경우 CustomException을 발생시킵니다.
@@ -316,5 +318,19 @@ public class BranchService {
     public Page<StockOrderRepoDTO.StockOrderStats> getStockOrders(long branchId, Pageable pageable) {
         Branch branch = findBranchIdOrException(branchId);
         return stockOrderService.getStockOrders(branch, pageable);
+    }
+
+    /**
+     * 특정 지점에서 발주 요청 (지점만 가능)
+     * @param branchId 발주 요청을 하는 지점의 ID
+     * @param createdAt 발주 생성일
+     * @param ingredientId 발주할 재료의 ID
+     * @param quantity 발주 수량
+     * @throws CustomException 지점 ID 또는 재료 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND 또는 ErrorEnum.INGREDIENT_NOT_FOUND와 함께 발생
+     */
+    public void requestStockOrder(long branchId, LocalDate createdAt, long ingredientId, int quantity) {
+        Branch branch = findBranchIdOrException(branchId);
+        Ingredient ingredient = ingredientService.findIngredientIdOrException(ingredientId);
+        stockOrderService.requestStockOrder(branch, createdAt, ingredient, quantity);
     }
 }
