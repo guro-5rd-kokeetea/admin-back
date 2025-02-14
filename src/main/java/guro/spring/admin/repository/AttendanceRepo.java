@@ -19,7 +19,17 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
     /**
      * 특정 직원의 근태 내역 조회 (페이지네이션 적용)
      */
-    Page<Attendance> findByEmployee(Employee employee, Pageable pageable);
+    @Query("""
+        SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$AttendanceResp(
+            FUNCTION('DATE', a.checkInTime)
+            a.checkInTime,
+            a.checkOutTime,
+            a.status
+        )
+        FROM Attendance a
+        WHERE a.employee = :employee
+        """)
+    Page<AttendanceRepoDTO.AttendanceResp> findByEmployee(Employee employee, Pageable pageable);
 
     /**
      * 특정 직원의 특정 날짜의 근태 내역 조회
@@ -33,7 +43,7 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
     // 동주가 한 버전
     // 02-12
     /*@Query("""
-        SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$WeeklyAttendanceStats(
+        SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$DayAttendanceStats(
             EXTRACT(DOW FROM a.checkInTime) AS dayOfWeek,
             a.status AS status, 
             COUNT(a.id) AS count)
@@ -54,7 +64,7 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
         GROUP BY FUNCTION('DAYOFWEEK', a.checkInTime), a.status
         ORDER BY FUNCTION('DAYOFWEEK', a.checkInTime)
         """)
-    List<AttendanceRepoDTO.WeeklyAttendanceStats> findWeeklyAttendanceStatistics(@Param("today") LocalDate today);
+    List<AttendanceRepoDTO.DayAttendanceStats> findDayAttendanceStatistics(@Param("today") LocalDate today);
 
     /**
      * 전체 근태 개수 조회 (오늘 전까지)

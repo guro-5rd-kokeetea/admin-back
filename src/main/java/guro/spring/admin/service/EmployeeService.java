@@ -103,4 +103,13 @@ public class EmployeeService {
         return employee;
         // 이름, 연락처, 직책, 이번 달 급여만 받는 DTO 필요
     }
+
+    /**
+     * 직원 id로 직원 조회
+     */
+    @Transactional(readOnly = true)
+    public Employee getEmployeeById(long id) {
+        return employeeRepo.findById(id)
+                .orElseThrow(() -> new CustomException(ErrorEnum.EMPLOYEE_NOT_FOUND));
+    }
 }
