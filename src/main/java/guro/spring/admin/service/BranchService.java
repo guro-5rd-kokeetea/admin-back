@@ -13,6 +13,7 @@ import guro.spring.admin.dto.repo.ProductOrderRepoDTO.BestsellerStats;
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.QuarterlyIngredientUsageStats;
 import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
+import guro.spring.admin.dto.resp.StockOrderResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Ingredient;
 import guro.spring.admin.entity.ProductOrder;
@@ -343,7 +344,7 @@ public class BranchService {
      * @param pageable 페이지네이션 정보를 담은 객체
      * @return 지점의 발주 내역
      */
-    public Page<StockOrderRepoDTO.StockOrderStats> getStockOrders(long branchId, Pageable pageable) {
+    public StockOrderResp getStockOrders(long branchId, Pageable pageable) {
         Branch branch = findBranchIdOrException(branchId);
         return stockOrderService.getStockOrders(branch, pageable);
     }

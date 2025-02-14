@@ -1,6 +1,7 @@
 package guro.spring.admin.service;
 
 import guro.spring.admin.dto.repo.StockOrderRepoDTO;
+import guro.spring.admin.dto.resp.StockOrderResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Ingredient;
 import guro.spring.admin.entity.StockOrder;
@@ -27,10 +28,17 @@ public class StockOrderService {
      * - 특정 지점이 NULL이면 전체 지점의 발주 내역 반환 (본사 기준)
      */
     @Transactional(readOnly = true)
-    public Page<StockOrderRepoDTO.StockOrderStats> getStockOrders(Branch branch, Pageable pageable) {
-        return (branch != null)
+    public StockOrderResp getStockOrders(Branch branch, Pageable pageable) {
+        // 발주 내역 조회
+        Page<StockOrderRepoDTO.StockOrders> stockOrdersPage = (branch != null)
                 ? stockOrderRepo.findStockOrdersByBranch(branch, pageable)  // 특정 지점 발주 내역 조회
-                : stockOrderRepo.findAllStockOrders(pageable);             // 전체 지점 발주 내역 조회 (본사)
+                : stockOrderRepo.findAllStockOrders(pageable);              // 전체 지점 발주 내역 조회 (본사)
+
+        // 응답 DTO 변환
+        return new StockOrderResp(
+                stockOrdersPage.getContent(),  // 발주 내역 리스트
+                stockOrdersPage.getTotalPages() // 총 페이지 수
+        );
     }
 
     /**
