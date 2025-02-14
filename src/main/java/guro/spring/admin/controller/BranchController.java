@@ -93,4 +93,22 @@ public class BranchController {
         branchService.registerBranch(req);
         return ResponseEntity.ok().build();
     }
+
+    /**
+     * 8. 이번달 매출 top 10 지점
+     * GET/api/branches/top10
+     * @return 이번달 매출 top 10 지점
+     * {
+     *     [
+     *          {
+     *             branch_name: 지점명
+     *             sales: 이번 달 매출
+     *          }
+     *     ]
+     * }
+     */
+    @GetMapping("/top10")
+    public ResponseEntity<?> getTop10Branches() {
+        return ResponseEntity.ok(branchService.getTop10ByOrderByBilledAmount());
+    }
 }

@@ -1,12 +1,11 @@
 package guro.spring.admin.controller;
 
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import guro.spring.admin.dto.req.BranchIdReq;
 import guro.spring.admin.dto.resp.OrderDetailResp;
@@ -15,6 +14,9 @@ import guro.spring.admin.service.BranchService;
 import guro.spring.admin.service.ProductOrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import java.time.LocalDate;
+
 
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
@@ -79,5 +81,59 @@ public class OrderController {
     @GetMapping("/bestsellers/top5/all")
     public ResponseEntity<?> getTop5BestsellersThisMonth() {
         return ResponseEntity.ok(productOrderService.getTop5BestsellersThisMonth());
+    }
+
+    /**
+     * 11. 주문 내역(지점)
+     * GET/api/orders?{param}
+     * @param branchId 지점 ID
+     * @param startDate 시작 날짜
+     * @param endDate 끝 날짜
+     * @return orders 헤딩 지점의 주문 내역
+     * {
+     *     orders: [
+     * 		        {
+     * 			    id: 주문 기본키
+     * 			    date: 주문 날짜
+     * 			    price: 주문 금액
+     *          }
+     * 		    …
+     *      ],
+     *  total_page: 총 페이지 수
+     * }
+     */
+    public ResponseEntity<?> getOrdersByBranchId(
+            @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable,
+            @ModelAttribute @Valid BranchIdReq req,
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate) {
+        return ResponseEntity.ok(branchService.getOrdersFromConditions(pageable, req.branchId(), startDate, endDate));
+    }
+
+    /**
+     * 11. 주문 내역(본사)
+     * GET/api/orders?{param}
+     * @param startDate 시작 날짜
+     * @param endDate 끝 날짜
+     * @param branchName 검색할 지점 이름
+     * @return orders 전체 지점 주문 내역
+     * {
+     *      orders: [
+     *          {
+     *              id: 주문 기본키
+     *              date: 주문 날짜
+     *              price: 주문 금액
+     *          }
+     *          …
+     *      ],
+     *      total_page: 총 페이지 수
+     * }
+     */
+    public ResponseEntity<?> getOrdersByBranchName(
+            @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable,
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate,
+            @RequestParam String branchName) {
+        return ResponseEntity.ok(branchService.getOrdersFromConditionsForAdmin(pageable, startDate, endDate, branchName));
     }
 }
