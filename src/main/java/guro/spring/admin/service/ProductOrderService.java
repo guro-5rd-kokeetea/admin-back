@@ -214,4 +214,15 @@ public class ProductOrderService {
             Pageable pageable, LocalDate startDate, LocalDate endDate) {
         return productOrderRepo.findAllByDateBetween(startDate, endDate, pageable);
     }
+
+    /**
+     * 33번
+     * 피크 타임(주문이 가장 많은 시간대)을 조회합니다.
+     *
+     * @return 주문량이 가장 많은 시간대를 정수로 반환 (0-23)
+     *        데이터가 없는 경우 -1을 반환할 수 있습니다.
+     */
+    public int getPeakTime() {
+        return productOrderRepo.getPeakTime().orElse(-1);
+    }
 }

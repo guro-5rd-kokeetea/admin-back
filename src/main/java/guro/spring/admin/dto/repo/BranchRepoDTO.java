@@ -11,7 +11,8 @@ public class BranchRepoDTO {
         @JsonProperty("branch_name")
         String branchName, 
         @JsonProperty("total_sales")
-        long totalSales) {}
+        long totalSales
+    ) {}
 
     public static record BranchInfo(
             String email, // 이메일
