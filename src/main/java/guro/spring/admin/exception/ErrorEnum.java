@@ -40,6 +40,7 @@ public enum ErrorEnum {
     INVALID_STOCK_ORDER_STATUS(400, "INVALID_ORDER_STATUS", "유효하지 않은 발주 상태입니다."),
     INGREDIENT_NOT_FOUND(404, "INGREDIENT_NOT_FOUND", "재료를 찾을 수 없습니다."),
     ORDER_NOT_FOUND(404, "ORDER_NOT_FOUND", "주문을 찾을 수 없습니다."),
+    ATTENDANCE_NOT_FOUND(404, "ATTENDANCE_NOT_FOUND", "근태를 찾을 수 없습니다."),
     ;
 
     public final int code;
