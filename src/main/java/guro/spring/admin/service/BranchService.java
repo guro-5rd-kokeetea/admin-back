@@ -433,4 +433,41 @@ public class BranchService {
         }
         return salesList;
     }
+
+    /**
+     * 지점의 최근 7일간 매출 성장률 추이를 계산하여 반환합니다.
+     *
+     * @param branchId 조회할 지점의 ID
+     * @param today 기준 날짜
+     * @return 최근 7일간의 일별 매출 성장률을 담은 List (과거부터 현재 순으로 정렬)
+     * 각 요소는 해당 일자의 전년 대비 매출 성장률을 백분율로 나타낸 Double 값
+     */
+    public List<Double> getSalesGrowthTrend7Days(long branchId, LocalDate today) {
+        Branch branch = findBranchIdOrException(branchId);
+        List<Double> growthRateList = new ArrayList<>();
+        for (int i = 6; i >= 0; i--) {
+            growthRateList.add(calculateDaySalesIncreaseRate(branch, today.minusDays(i)));
+        }
+        return growthRateList;
+    }
+
+    /**
+     * 특정 지점의 전일 대비 일일 매출 증가율을 계산합니다.
+     *
+     * @param branch 매출 증가율을 계산할 지점 엔티티
+     * @param date 매출 증가율을 계산할 날짜
+     * @return 전일 대비 매출 증가율(백분율). 전일 매출이 0이거나 
+     *         산술 예외가 발생하는 경우 0.0을 반환
+     */
+    private Double calculateDaySalesIncreaseRate(Branch branch, LocalDate date) {
+        LocalDate prevDate = date.minusDays(1);
+        long prevDaySales = productOrderService.getDayTotalSalesFromBranch(branch, prevDate);
+        long curDaySales = productOrderService.getDayTotalSalesFromBranch(branch, date);
+        try {
+            double increasePercentage = (curDaySales - prevDaySales) * 100 / prevDaySales;
+            return increasePercentage;
+        } catch (ArithmeticException e) {
+            return 0.0;
+        }
+    }
 }
