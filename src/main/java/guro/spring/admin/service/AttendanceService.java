@@ -2,12 +2,8 @@ package guro.spring.admin.service;
 
 import guro.spring.admin.dto.repo.AttendanceRepoDTO;
 import guro.spring.admin.dto.resp.DayAttendanceStatsResp;
-import guro.spring.admin.entity.Attendance;
-import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Employee;
 import guro.spring.admin.enums.AttendanceStatus;
-import guro.spring.admin.exception.CustomException;
-import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.AttendanceRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.*;
 
 @Service

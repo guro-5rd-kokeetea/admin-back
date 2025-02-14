@@ -52,17 +52,16 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
         GROUP BY EXTRACT(DOW FROM a.checkInTime), a.status
         ORDER BY EXTRACT(DOW FROM a.checkInTime)
         """)*/
-    // 02-13 수정
     @Query("""
-        SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$WeeklyAttendanceStats(
-            FUNCTION('DAYOFWEEK', a.checkInTime),
+        SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$DayAttendanceStats(
+            DAY(a.checkInTime),
             a.status, 
             COUNT(a.id)
         )
         FROM Attendance a
-        WHERE FUNCTION('DATE', a.checkInTime) < :today
-        GROUP BY FUNCTION('DAYOFWEEK', a.checkInTime), a.status
-        ORDER BY FUNCTION('DAYOFWEEK', a.checkInTime)
+        WHERE DATE(a.checkInTime) < :today
+        GROUP BY DAY(a.checkInTime), a.status
+        ORDER BY DAY(a.checkInTime)
         """)
     List<AttendanceRepoDTO.DayAttendanceStats> findDayAttendanceStatistics(@Param("today") LocalDate today);
 
