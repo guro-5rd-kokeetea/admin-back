@@ -109,4 +109,13 @@ public class EmployeeService {
                 employee.getSalary()
         );
     }
+
+    /**
+     * 직원 id로 직원 조회
+     */
+    @Transactional(readOnly = true)
+    public Employee getEmployeeById(long id) {
+        return employeeRepo.findById(id)
+                .orElseThrow(() -> new CustomException(ErrorEnum.EMPLOYEE_NOT_FOUND));
+    }
 }
