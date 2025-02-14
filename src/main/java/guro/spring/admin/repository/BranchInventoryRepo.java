@@ -16,21 +16,21 @@ public interface BranchInventoryRepo extends JpaRepository<BranchInventory, Long
      */
     @Query("""
         SELECT new guro.spring.admin.dto.repo.BranchInventoryRepoDTO$BranchInventoryStats(
-            NULL, bi.ingredient.name, bi.quantity, bi.ingredient.price
+            bi.ingredient.id, bi.ingredient.name, bi.quantity, bi.ingredient.price, NULL
         )
         FROM BranchInventory bi
         WHERE bi.branch = :branch
         """)
-    List<BranchInventoryRepoDTO.BranchInventoryStats> findInventoryByBranch(@Param("branch") Branch branch);
+    List<BranchInventoryRepoDTO.Ingredients> findInventoryByBranch(@Param("branch") Branch branch);
 
     /**
      * 전체 지점의 재고 목록 조회 (지점 이름, 재료 이름, 수량, 재료 단가) 본사 전용
      */
     @Query("""
         SELECT new guro.spring.admin.dto.repo.BranchInventoryRepoDTO$BranchInventoryStats(
-            bi.branch.name, bi.ingredient.name, bi.quantity, bi.ingredient.price
+            bi.ingredient.id, bi.ingredient.name, bi.quantity, bi.ingredient.price, bi.branch.name
         )
         FROM BranchInventory bi
         """)
-    List<BranchInventoryRepoDTO.BranchInventoryStats> findAllBranchInventories();
+    List<BranchInventoryRepoDTO.Ingredients> findAllBranchInventories();
 }
