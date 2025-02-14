@@ -216,7 +216,6 @@ public class ProductOrderService {
     }
 
     /**
-     * 33번
      * 피크 타임(주문이 가장 많은 시간대)을 조회합니다.
      *
      * @return 주문량이 가장 많은 시간대를 정수로 반환 (0-23)
