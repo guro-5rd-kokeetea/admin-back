@@ -32,7 +32,7 @@ public class InventoryController {
      *         }
      * @throws CustomException 유효하지 않은 지점 ID인 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
      */
-    @GetMapping("/quarterly-depletion-rate")
+    @GetMapping("/quarterly-depletion")
     public ResponseEntity<?> getQuarterlyDepletionFromBranch(@ModelAttribute @Valid BranchIdReq req) {
         return ResponseEntity.ok(branchService.getQuarterlyIngredientUsageStats(req.branchId()));
     }
