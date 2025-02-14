@@ -7,14 +7,25 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import guro.spring.admin.dto.resp.OrderDetailResp;
 import guro.spring.admin.entity.Branch;
+import guro.spring.admin.entity.Option;
+import guro.spring.admin.entity.Product;
 import guro.spring.admin.entity.ProductOrder;
+import guro.spring.admin.entity.ProductOrderDetail;
+import guro.spring.admin.entity.ProductOrderDetailOption;
+import guro.spring.admin.exception.CustomException;
+import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.ProductOrderRepo;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public class ProductOrderService {
     private final ProductOrderRepo productOrderRepo;
+
+    public ProductOrder getByIdOrException(long orderId) {
+        return productOrderRepo.findById(orderId).orElseThrow(() -> new CustomException(ErrorEnum.ORDER_NOT_FOUND));
+    }
 
     /**
      * 특정 지점의 특정 날짜 총 매출액을 조회합니다.
@@ -223,5 +234,50 @@ public class ProductOrderService {
      */
     public int getPeakTime() {
         return productOrderRepo.getPeakTime().orElse(-1);
+    }
+
+    /**
+     * 주문 ID를 기반으로 주문 상세 정보를 조회합니다.
+     * 주문한 상품 목록, 각 상품의 옵션 정보, 수량, 금액 등 상세 정보를 포함합니다.
+     *
+     * @param orderId 조회할 주문의 ID
+     * @return OrderDetailResp 주문 상세 정보가 담긴 응답 객체
+     * @throws CustomException 해당 주문 ID가 존재하지 않을 경우 발생
+     */
+    public OrderDetailResp getDetail(long orderId) {
+        ProductOrder productOrder = getByIdOrException(orderId);
+        List<OrderDetailResp.ProductDTO> productDTOs = new ArrayList<>();
+
+        // 주문 상세 정보를 DTO로 변환
+        // 메뉴 정보를 DTO로 변환
+        for(ProductOrderDetail pod : productOrder.getPods()) {
+            Product product = pod.getProduct();
+            List<OrderDetailResp.OptionDTO> optionDTOs = new ArrayList<>();
+
+            // 메뉴 옵션 정보를 DTO로 변환
+            for(ProductOrderDetailOption podo : pod.getPodos()) {
+                Option option = podo.getOption();
+                optionDTOs.add(OrderDetailResp.OptionDTO.builder()
+                        .name(option.getName())
+                        .price(option.getPrice())
+                        .build());
+            }
+
+            productDTOs.add(OrderDetailResp.ProductDTO.builder()
+                    .name(product.getName())
+                    .price(product.getPrice())
+                    .options(optionDTOs)
+                    .quantity(pod.getQuantity())
+                    .build());
+        }
+
+        OrderDetailResp resp = OrderDetailResp.builder()
+                .id(productOrder.getId())
+                .date(productOrder.getDate())
+                .billedAmount(productOrder.getBilledAmount())
+                .products(productDTOs)
+                .build();
+
+        return resp;
     }
 }

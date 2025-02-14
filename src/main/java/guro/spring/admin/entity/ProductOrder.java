@@ -1,6 +1,7 @@
 package guro.spring.admin.entity;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import guro.spring.admin.enums.PaymentMethod;
 
@@ -14,6 +15,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 
 import lombok.Getter;
@@ -53,5 +55,8 @@ public class ProductOrder {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = true)
     private Coupon coupon; // 외래 키 (ProductOrder : Coupon = 1 : 1)
+
+    @OneToMany(mappedBy = "productOrder", fetch = FetchType.LAZY)
+    private List<ProductOrderDetail> pods; // 외래 키 (ProductOrder : ProductOrderDetail = 1 : N)
 }
 
