@@ -325,13 +325,21 @@ public class BranchService {
      * 13번
      * 지점의 재고 목록 조회
      * 
-     * @param branchId 조회할 지점의 ID (null 가능)
-     *                 - 지점 ID가 null인 경우 본사 기준으로 전체 지점의 재고 목록을 조회
+     * @param branchId 조회할 지점의 ID
      * @return 지점의 재고 목록
      */
-    public List<BranchInventoryRepoDTO.BranchInventoryStats> getBranchInventories(long branchId) {
+    public List<BranchInventoryRepoDTO.Ingredients> getBranchInventories(long branchId) {
         Branch branch = findBranchIdOrException(branchId);
         return branchInventoryService.getBranchInventories(branch);
+    }
+
+    /**
+     * 13번(본사)
+     * 전체 재고 목록 조회
+     * @return 지점의 재고 목록
+     */
+    public List<BranchInventoryRepoDTO.Ingredients> getBranchInventories() {
+        return branchInventoryService.getBranchInventories(null);
     }
 
     /**
