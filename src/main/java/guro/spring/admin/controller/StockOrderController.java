@@ -42,8 +42,7 @@ public class StockOrderController {
                 @RequestParam(value = "branchId", required = false) long branchId,
                 @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable
         ) {
-            Branch branch = branchService.findBranchIdOrException(branchId);
-            return ResponseEntity.ok(stockOrderService.getStockOrders(branch, pageable));
+            return ResponseEntity.ok(branchService.getStockOrders(branchId, pageable));
         }
 
     /**
@@ -67,4 +66,8 @@ public class StockOrderController {
             stockOrderService.rejectStockOrder(stockOrderId);
             return ResponseEntity.ok().build();
         }
+
+    /**
+     *
+     */
 }
