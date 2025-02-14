@@ -1,6 +1,5 @@
 package guro.spring.admin.controller;
 
-import guro.spring.admin.entity.Branch;
 import guro.spring.admin.service.BranchService;
 import guro.spring.admin.service.StockOrderService;
 import lombok.RequiredArgsConstructor;

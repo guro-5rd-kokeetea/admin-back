@@ -13,18 +13,23 @@ import guro.spring.admin.dto.repo.ProductOrderRepoDTO.QuarterlyIngredientUsageSt
 import guro.spring.admin.dto.repo.StockOrderRepoDTO;
 import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
+import guro.spring.admin.dto.resp.LoginSuccessResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Ingredient;
 import guro.spring.admin.entity.ProductOrder;
 import guro.spring.admin.enums.BranchStatus;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.repository.BranchRepo;
+import guro.spring.admin.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 
 import guro.spring.admin.exception.ErrorEnum;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
@@ -35,6 +40,32 @@ public class BranchService {
     private final BranchInventoryService branchInventoryService;
     private final StockOrderService stockOrderService;
     private final IngredientService ingredientService;
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
+
+    /**
+     * 주어진 이메일과 비밀번호를 사용하여 로그인합니다.
+     * 인증에 성공하면 로그인한 지점의 정보를 포함한 응답 객체를 반환합니다.
+     *
+     * @param email    로그인할 사용자의 이메일
+     * @param password 로그인할 사용자의 비밀번호
+     * @return 로그인 성공 시 로그인한 지점의 정보를 포함한 LoginSuccessResp 객체
+     * @throws CustomException 이메일 또는 비밀번호가 잘못된 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     */
+    public LoginSuccessResp login(String email, String password) {
+        Authentication auth = authenticationManager
+                .authenticate(new UsernamePasswordAuthenticationToken(email, password));
+
+        Branch branch = branchRepo.findById((Long) auth.getPrincipal())
+                .orElseThrow(() -> new CustomException(ErrorEnum.BRANCH_NOT_FOUND));
+
+        return LoginSuccessResp.builder()
+                .branchId(branch.getId())
+                .branchName(branch.getName())
+                .token(jwtUtil.createToken(branch))
+                .authority(branch.getAuthority())
+                .build();
+    }
 
     /**
      * ID로 지점을 찾거나 찾지 못할 경우 CustomException을 발생시킵니다.
@@ -336,6 +367,7 @@ public class BranchService {
     /**
      * 13번(본사)
      * 전체 재고 목록 조회
+     * 
      * @return 지점의 재고 목록
      */
     public List<BranchInventoryRepoDTO.Ingredients> getBranchInventories() {

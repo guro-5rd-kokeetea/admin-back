@@ -3,6 +3,8 @@ package guro.spring.admin.controller;
 import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
 import guro.spring.admin.service.BranchService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -111,4 +113,15 @@ public class BranchController {
     public ResponseEntity<?> getTop10Branches() {
         return ResponseEntity.ok(branchService.getTop10ByOrderByBilledAmount());
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody @Valid LoginReq req) {
+        return ResponseEntity.ok(branchService.login(req.email(), req.password()));
+    }
+
+    private record LoginReq(
+        @NotBlank(message = "이메일을 입력해주세요.")
+        String email,
+        @NotBlank(message = "비밀번호를 입력해주세요.") 
+        String password) {}
 }

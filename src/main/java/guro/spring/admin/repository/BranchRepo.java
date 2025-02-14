@@ -67,5 +67,5 @@ public interface BranchRepo extends JpaRepository<Branch, Long> {
             """)
     BranchRepoDTO.BranchDetail findBranchDetailById(long id);
 
-
+    Optional<Branch> findByEmail(String email);
 }

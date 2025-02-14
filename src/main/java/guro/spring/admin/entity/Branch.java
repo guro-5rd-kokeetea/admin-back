@@ -1,7 +1,10 @@
 package guro.spring.admin.entity;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+
+import org.springframework.security.core.GrantedAuthority;
 
 import guro.spring.admin.enums.Authority;
 import guro.spring.admin.enums.BranchStatus;
@@ -63,5 +66,11 @@ public class Branch {
         this.status = status;
         this.name = name;
         this.phone = phone;
+    }
+
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(() -> this.authority.name());
+        return authorities;
     }
 }
