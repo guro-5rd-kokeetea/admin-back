@@ -40,6 +40,7 @@ public class ProductOrderService {
     }
 
     /**
+     * 1번(본사)
      * 특정 날짜의 전체 매출액을 조회합니다.
      *
      * @param date 매출을 계산할 날짜
@@ -50,6 +51,7 @@ public class ProductOrderService {
     }
 
     /**
+     *
      * 특정 기간 동안의 전체 매출액을 조회합니다.
      *
      * @param startDate 매출을 조회할 기간의 시작 날짜
@@ -129,6 +131,7 @@ public class ProductOrderService {
     }
 
     /**
+     * 9번(본사)
      * 주어진 날짜로부터 최근 5주 동안의 주별 매출 데이터를 조회합니다.
      *
      * @param today 최근 5주를 계산하기 위한 기준 날짜
@@ -147,6 +150,7 @@ public class ProductOrderService {
     }
 
     /**
+     * 10번(본사)
      * 현재 연도의 1월부터 12월까지의 월별 매출액을 조회합니다.
      *
      * @param today 현재 연도를 가져오기 위한 기준 날짜

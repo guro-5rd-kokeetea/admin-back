@@ -19,7 +19,8 @@ public class EmployeeService {
     private final PositionService positionService;
 
     /**
-     * 특정 지점의 직원 목록 조회 (이름, 연락처, 직책)
+     * 21번
+     * 특정 지점의 모든 직원 목록 조회 (이름, 연락처, 직책)
      */
     @Transactional(readOnly = true)
     public List<Employee> getEmployeesByBranch(Branch branch) {
@@ -28,6 +29,7 @@ public class EmployeeService {
     }
 
     /**
+     * 22번
      * 직원 정보 수정 (이름, 연락처, 직책) 본사만 가능
      */
     @Transactional
@@ -44,6 +46,7 @@ public class EmployeeService {
     }
 
     /**
+     * 23번
      * 직원 삭제 지점만 가능
      */
     @Transactional
@@ -62,6 +65,7 @@ public class EmployeeService {
     }
 
     /**
+     * 24번
      * 직원 등록(이름, 연락처, 직책, 지점명) 지점만 가능
      */
     @Transactional
@@ -82,6 +86,7 @@ public class EmployeeService {
     }
 
     /**
+     * 38번
      * 특정 직원 상세 조회 (지점만 가능)
      */
     @Transactional(readOnly = true)
@@ -96,5 +101,6 @@ public class EmployeeService {
         }
 
         return employee;
+        // 이름, 연락처, 직책, 이번 달 급여만 받는 DTO 필요
     }
 }

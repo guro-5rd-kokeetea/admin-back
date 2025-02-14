@@ -27,6 +27,7 @@ public class AttendanceService {
     private final AttendanceRepo attendanceRepo;
 
     /**
+     * 25번
      * 특정 직원의 전체 근태 내역 조회 (페이지네이션 적용, 지점만 가능)
      */
     @Transactional(readOnly = true)
@@ -41,6 +42,7 @@ public class AttendanceService {
     }
    
     /**
+     * 26번 - 이번 달 급여 업데이트를 위해 특정 직원의 이번 달 근태 내역 조회
      * 특정 직원의 이번 달 근태 내역 조회
      */
     @Transactional(readOnly = true)
@@ -59,6 +61,7 @@ public class AttendanceService {
     }
 
     /**
+     * 34번
      * 요일별 근태 통계 조회 (오늘 제외), 본사만 가능
      */
     @Transactional(readOnly = true)

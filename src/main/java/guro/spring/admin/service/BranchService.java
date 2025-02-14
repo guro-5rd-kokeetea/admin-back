@@ -43,6 +43,7 @@ public class BranchService {
     }
 
     /**
+     * 1번
      * 특정 지점의 특정 날짜 총 매출액을 조회합니다.
      *
      * @param branchId 조회할 지점의 ID
@@ -57,6 +58,7 @@ public class BranchService {
     }
 
     /**
+     * 2번
      * 특정 지점의 주간 총 매출을 계산합니다.
      * 해당 주의 일요일부터 토요일까지의 매출 합계를 반환합니다.
      *
@@ -76,6 +78,7 @@ public class BranchService {
     }
 
     /**
+     * 3번
      * 특정 지점의 월간 총 매출액을 계산합니다.
      * 
      * @param branchId 매출을 조회할 지점의 ID
@@ -93,6 +96,7 @@ public class BranchService {
     }
 
     /**
+     * 4번
      * 지점의 전월 대비 매출 증가율을 계산합니다.
      *
      * @param branchId 매출 증가율을 계산할 지점의 ID
@@ -135,8 +139,8 @@ public class BranchService {
     }
 
     /**
+     * 6번
      * 특정 지점의 최근 12개월 동안의 월별 매출 총액을 조회합니다.
-     *
      * @param branchId 조회할 지점의 ID
      * @param today 12개월 기간을 계산하기 위한 기준 날짜
      * @return 최근 달부터 12개월 전까지의 매출 총액 리스트
@@ -156,6 +160,7 @@ public class BranchService {
     }
 
     /**
+     * 8번
      * 청구 금액을 기준으로 내림차순 정렬된 상위 10개 지점을 조회합니다.
      *
      * @return 청구 금액이 가장 높은 순으로 정렬된 최대 10개의 {@link BranchRepoDTO.BranchAndTotalSales} 엔티티 목록
@@ -165,6 +170,7 @@ public class BranchService {
     }
 
     /**
+     * 9번
      * 특정 지점의 최근 5주간의 주별 매출액을 조회합니다.
      * 현재 주를 포함하여 이전 4주의 매출액을 리스트로 반환합니다.
      * 
@@ -187,6 +193,7 @@ public class BranchService {
     }
 
     /**
+     * 10번
      * 현재 연도의 1월부터 12월까지 각 월별 매출액을 조회합니다.
      * 
      * @param branchId 매출을 조회할 지점의 ID 
@@ -210,6 +217,7 @@ public class BranchService {
     }
 
     /**
+     * 11번(지점)
      * 특정 지점의 주문 내역을 페이지네이션하여 조회합니다.
      * 날짜 범위가 지정된 경우 해당 기간의 주문만 조회하며,
      * 날짜 범위가 지정되지 않은 경우 전체 주문을 조회합니다.
@@ -229,6 +237,7 @@ public class BranchService {
     }
 
     /**
+     * 11번(본사)
      * 관리자를 위한 주문 내역을 페이지네이션하여 조회합니다.
      * 지점명과 날짜 범위를 기준으로 필터링된 주문을 반환합니다.
      *
@@ -280,6 +289,7 @@ public class BranchService {
     }
 
     /**
+     * 27번
      * 특정 지점의 최근 12개월 동안의 월별 매출 증가율을 조회합니다.
      * 각 월의 매출 증가율은 전월 대비 증감률을 계산한 값입니다.
      *
@@ -300,6 +310,7 @@ public class BranchService {
     }
 
     /**
+     * 13번
      * 지점의 재고 목록 조회
      * @param branchId 조회할 지점의 ID (null 가능)
      *                 - 지점 ID가 null인 경우 본사 기준으로 전체 지점의 재고 목록을 조회
@@ -311,6 +322,7 @@ public class BranchService {
     }
 
     /**
+     * 14번
      * 지점의 발주 내역 조회
      * @param branchId 조회할 지점의 ID (null 가능)
      *                 - 지점 ID가 null인 경우 본사 기준으로 전체 지점의 발주 내역을 조회
@@ -323,6 +335,7 @@ public class BranchService {
     }
 
     /**
+     * 안 쓰여있던 기능
      * 특정 지점에서 발주 요청 (지점만 가능)
      * @param branchId 발주 요청을 하는 지점의 ID
      * @param ingredientId 발주할 재료의 ID
@@ -336,6 +349,7 @@ public class BranchService {
     }
 
     /**
+     * 5번
      * 전체 지점 수 조회
      * @return 전체 지점 수
      */
@@ -344,6 +358,7 @@ public class BranchService {
     }
 
     /**
+     * 17번
      * 전체 지점 조회
      * @return 전체 지점 목록
      */
@@ -352,6 +367,7 @@ public class BranchService {
     }
 
     /**
+     * 18번
      * 특정 지점 상세보기
      * @param branchId 조회할 지점의 ID
      * @return 지점 상세 정보
@@ -363,6 +379,7 @@ public class BranchService {
     }
 
     /**
+     * 19번
      * 특정 지점 정보 수정(지점명, 연락처, 상태)
      * @param branchId 수정할 지점의 ID
      * @param name 지점명
@@ -377,6 +394,7 @@ public class BranchService {
     }
 
     /**
+     * 20번
      * 지점 등록 (본사만 가능)
      * @param email 이메일
      * @param password 비밀번호
