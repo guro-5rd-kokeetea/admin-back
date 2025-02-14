@@ -39,15 +39,49 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      * 전체 주문 데이터에서 시간대별로 주문 건수를 집계하여,
      * 가장 주문이 많이 발생한 시간을 반환합니다.
      * 
-     * @return 주문량이 가장 많은 시간대(0-23)를 나타내는 Integer 값.
-     *         데이터가 없는 경우 null을 반환할 수 있습니다.
+     * @return 주문량이 가장 많은 시간대(0-23)를 나타내는 Integer의 Optional.
+     *         데이터가 없는 경우 Optional.empty()를 반환합니다.
      */
     @Query("""
-        SELECT FUNCTION('HOUR', p.date) as hour, COUNT(p) as orderCount  
-        FROM ProductOrder p  
-        GROUP BY FUNCTION('HOUR', p.date)  
-        ORDER BY orderCount DESC 
+        SELECT EXTRACT(HOUR FROM p.date)
+        FROM ProductOrder p
+        GROUP BY EXTRACT(HOUR FROM p.date)
+        ORDER BY COUNT(p) DESC
         LIMIT 1
     """)
     Optional<Integer> getPeakTime();
+
+    /**
+     * 특정 지점에서 주어진 날짜의 월에 대한 쿠폰 사용률을 계산합니다.
+     *
+     * @param date   쿠폰 사용률을 계산할 월을 포함하는 날짜.
+     * @param branch 쿠폰 사용률을 계산할 지점.
+     * @return 지정된 월 및 지점에 대한 쿠폰 사용률(백분율)을 나타내는 Double의 Optional.
+     *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
+     */
+    @Query("""
+        SELECT CAST(COUNT(CASE WHEN p.coupon IS NOT NULL THEN 1 END) AS double) / COUNT(p) * 100
+        FROM ProductOrder p
+        WHERE EXTRACT(MONTH FROM p.date) = EXTRACT(MONTH FROM :date)
+        AND EXTRACT(YEAR FROM p.date) = EXTRACT(YEAR FROM :date)
+        AND p.branch = :branch
+    """)
+    Optional<Double> getCouponUsageRateForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
+
+    /**
+     * 특정 지점에서 주어진 날짜의 월에 대한 총 매출액을 계산합니다.
+     *
+     * @param date   총 매출을 계산할 월을 포함하는 날짜.
+     * @param branch 총 매출을 계산할 지점.
+     * @return 지정된 월 및 지점에 대한 총 매출액을 나타내는 Long의 Optional.
+     *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
+     */
+    @Query("""
+        SELECT SUM(p.billedAmount)
+        FROM ProductOrder p
+        WHERE EXTRACT(MONTH FROM p.date) = EXTRACT(MONTH FROM :date)
+        AND EXTRACT(YEAR FROM p.date) = EXTRACT(YEAR FROM :date)
+        AND p.branch = :branch
+    """)
+    Optional<Long> getTotalSalesForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
 }

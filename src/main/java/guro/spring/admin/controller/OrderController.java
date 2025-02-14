@@ -1,12 +1,15 @@
 package guro.spring.admin.controller;
 
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import guro.spring.admin.dto.resp.OrderDetailResp;
+import guro.spring.admin.service.BranchService;
 import guro.spring.admin.service.ProductOrderService;
 import lombok.RequiredArgsConstructor;
 
@@ -15,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 public class OrderController {
     private final ProductOrderService productOrderService;
+    private final BranchService branchService;
 
     /**
      * 33번
@@ -39,5 +43,17 @@ public class OrderController {
     @GetMapping("/detail/{orderId}")
     public ResponseEntity<OrderDetailResp> getOrderDetail(@PathVariable long orderId) {
         return ResponseEntity.ok(productOrderService.getDetail(orderId));
+    }
+
+    /**
+     * 29번
+     * 쿠폰 사용 유무에 따른 매출 비율을 조회합니다.
+     *
+     * @param branchId 지점 ID
+     * @return 쿠폰 사용/미사용 매출 비율을 담은 ResponseEntity (HTTP 상태 코드 200 OK)
+     */
+    @GetMapping("/coupon/uses-ratio")
+    public ResponseEntity<?> getSalesRatioWithAndWithoutCoupon(@RequestParam Long branchId) {
+        return ResponseEntity.ok(branchService.getSalesRatioWithAndWithoutCouponThisMonth(branchId));
     }
 }

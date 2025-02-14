@@ -3,6 +3,7 @@ package guro.spring.admin.service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import guro.spring.admin.Utils;
 import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
@@ -464,5 +465,24 @@ public class BranchService {
         } catch (ArithmeticException e) {
             return 0.0;
         }
+    }
+
+    /**
+     * 특정 지점의 월간 쿠폰 사용 여부에 따른 매출 비율을 조회합니다.
+     *
+     * @param branchId 매출 비율을 조회할 지점의 ID
+     * @return 쿠폰 사용 매출과 미사용 매출을 담은 Map 객체
+     *         - "withCouponSales": 쿠폰 사용 매출
+     *         - "withoutCouponSales": 쿠폰 미사용 매출
+     * @throws CustomException 지점 ID가 존재하지 않는 경우 발생
+     */
+    public Map<String, Object> getSalesRatioWithAndWithoutCouponThisMonth(long branchId) {
+        LocalDate today = LocalDate.now();
+        Branch branch = findBranchIdOrException(branchId);
+        Double couponUsageRate = productOrderService.getCouponUsageRateForMonth(today, branch);
+        Long totalSales = productOrderService.getTotalSalesForMonth(today, branch);
+        double withCouponSales = totalSales * (1 - couponUsageRate / 100);
+        double withoutCouponSales = totalSales * (couponUsageRate / 100);
+        return Map.of("withCouponSales", withCouponSales, "withoutCouponSales", withoutCouponSales);
     }
 }

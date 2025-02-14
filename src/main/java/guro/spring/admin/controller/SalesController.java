@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import guro.spring.admin.dto.req.BranchIdReq;
 import guro.spring.admin.service.BranchService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 
 
@@ -20,8 +20,6 @@ import lombok.RequiredArgsConstructor;
 @RestController
 public class SalesController {
     private final BranchService branchService;
-
-    private record BranchReq(@NotNull Long branchId) {}
 
     /**
      * 37번
@@ -32,14 +30,14 @@ public class SalesController {
      * @throws CustomException 지점 ID가 유효하지 않거나 데이터 조회 중 오류가 발생한 경우
      */
     @GetMapping("/trend/7-day")
-    public ResponseEntity<List<Long>> getSalesTrend7Days(@ModelAttribute @Valid BranchReq request) {
-        List<Long> salesTrend = branchService.getSalesTrend7Days(request.branchId);
+    public ResponseEntity<List<Long>> getSalesTrend7Days(@ModelAttribute @Valid BranchIdReq request) {
+        List<Long> salesTrend = branchService.getSalesTrend7Days(request.branchId());
         return ResponseEntity.ok(salesTrend);
     }
 
     @GetMapping("/growth/trend/7-day")
-    public ResponseEntity<List<Double>> getSalesGrowthTrend7Days(@ModelAttribute @Valid BranchReq request) {
-        List<Double> growthTrend = branchService.getSalesGrowthTrend7Days(request.branchId, LocalDate.now());
+    public ResponseEntity<List<Double>> getSalesGrowthTrend7Days(@ModelAttribute @Valid BranchIdReq request) {
+        List<Double> growthTrend = branchService.getSalesGrowthTrend7Days(request.branchId(), LocalDate.now());
         return ResponseEntity.ok(growthTrend);
     }
 }
