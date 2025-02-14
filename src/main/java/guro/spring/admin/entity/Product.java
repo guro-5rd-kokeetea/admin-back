@@ -1,10 +1,15 @@
 package guro.spring.admin.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -48,4 +53,7 @@ public class Product {
 
     @Column(nullable = false)
     private int caffeine; // 상품 카페인 함유량
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.REMOVE)
+    private List<Recipe> recipes = new ArrayList<>();
 }

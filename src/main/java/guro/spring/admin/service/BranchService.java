@@ -10,6 +10,7 @@ import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
 import guro.spring.admin.dto.repo.BranchRepoDTO;
 import guro.spring.admin.dto.repo.StockOrderRepoDTO;
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.BestsellerStats;
+import guro.spring.admin.dto.repo.ProductOrderRepoDTO.QuarterlyIngredientUsageStats;
 import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
 import guro.spring.admin.entity.Branch;
@@ -40,7 +41,8 @@ public class BranchService {
      *
      * @param branchId 찾고자 하는 지점의 ID
      * @return 찾은 지점 엔티티
-     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
+     *                         발생
      */
     public Branch findBranchIdOrException(long branchId) {
         return branchRepo.findById(branchId).orElseThrow(() -> new CustomException(ErrorEnum.BRANCH_NOT_FOUND));
@@ -51,7 +53,7 @@ public class BranchService {
      * 특정 지점의 특정 날짜 총 매출액을 조회합니다.
      *
      * @param branchId 조회할 지점의 ID
-     * @param date 조회할 날짜
+     * @param date     조회할 날짜
      * @return 해당 날짜의 총 매출액
      * @throws CustomException 지점 ID가 존재하지 않는 경우 발생
      */
@@ -67,7 +69,7 @@ public class BranchService {
      * 해당 주의 일요일부터 토요일까지의 매출 합계를 반환합니다.
      *
      * @param branchId 매출을 조회할 지점의 ID
-     * @param today 기준이 되는 현재 날짜
+     * @param today    기준이 되는 현재 날짜
      * @return 해당 지점의 주간 총 매출액
      * @throws CustomException 지점 ID가 유효하지 않은 경우 발생
      */
@@ -86,7 +88,7 @@ public class BranchService {
      * 특정 지점의 월간 총 매출액을 계산합니다.
      * 
      * @param branchId 매출을 조회할 지점의 ID
-     * @param today 조회 기준이 되는 날짜
+     * @param today    조회 기준이 되는 날짜
      * @return 해당 월의 총 매출액
      * @throws CustomException 지점 ID가 존재하지 않는 경우
      */
@@ -104,7 +106,7 @@ public class BranchService {
      * 지점의 전월 대비 매출 증가율을 계산합니다.
      *
      * @param branchId 매출 증가율을 계산할 지점의 ID
-     * @param today 기준 날짜
+     * @param today    기준 날짜
      * @return 전월 대비 매출 증가율(백분율)
      * @throws CustomException 지점을 찾을 수 없는 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
      */
@@ -117,22 +119,24 @@ public class BranchService {
      * 특정 지점의 전월 대비 당월 매출 증가율을 계산합니다.
      *
      * @param branch 매출 증가율을 계산할 지점 엔티티
-     * @param today 기준이 되는 현재 날짜
-     * @return 전월 대비 매출 증가율(백분율). 
+     * @param today  기준이 되는 현재 날짜
+     * @return 전월 대비 매출 증가율(백분율).
      *         전월 매출이 0인 경우 또는 계산 중 ArithmeticException이 발생하는 경우 0을 반환
      */
     private double calculateMonthSalesIncreaseRate(Branch branch, LocalDate today) {
         List<LocalDate> dates = utils.getCurrentMonthDates(today);
         LocalDate curMonthStartDate = dates.get(0);
         LocalDate curMonthEndDate = dates.get(1);
-        
+
         dates = utils.getPreviousMonthDates(today);
         LocalDate prevMonthStartDate = dates.get(0);
         LocalDate prevMonthEndDate = dates.get(1);
         // 저번달 총 매출
-        long prevMonthSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, prevMonthStartDate, prevMonthEndDate);
+        long prevMonthSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, prevMonthStartDate,
+                prevMonthEndDate);
         // 이번달 총 매출
-        long curMonthSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, curMonthStartDate, curMonthEndDate);
+        long curMonthSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, curMonthStartDate,
+                curMonthEndDate);
         // 매출 상승률
         try {
             double increasePercentage = (curMonthSales - prevMonthSales) * 100 / prevMonthSales;
@@ -145,8 +149,9 @@ public class BranchService {
     /**
      * 6번
      * 특정 지점의 최근 12개월 동안의 월별 매출 총액을 조회합니다.
+     * 
      * @param branchId 조회할 지점의 ID
-     * @param today 12개월 기간을 계산하기 위한 기준 날짜
+     * @param today    12개월 기간을 계산하기 위한 기준 날짜
      * @return 최근 달부터 12개월 전까지의 매출 총액 리스트
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 발생
      */
@@ -167,7 +172,8 @@ public class BranchService {
      * 8번
      * 청구 금액을 기준으로 내림차순 정렬된 상위 10개 지점을 조회합니다.
      *
-     * @return 청구 금액이 가장 높은 순으로 정렬된 최대 10개의 {@link BranchRepoDTO.BranchAndTotalSales} 엔티티 목록
+     * @return 청구 금액이 가장 높은 순으로 정렬된 최대 10개의
+     *         {@link BranchRepoDTO.BranchAndTotalSales} 엔티티 목록
      */
     public List<BranchRepoDTO.BranchAndTotalSales> getTop10ByOrderByBilledAmount() {
         return branchRepo.findTop10ByOrderByBilledAmountDesc();
@@ -179,9 +185,10 @@ public class BranchService {
      * 현재 주를 포함하여 이전 4주의 매출액을 리스트로 반환합니다.
      * 
      * @param branchId 매출을 조회할 지점의 ID
-     * @param today 5주 기간을 계산하기 위한 기준 날짜
+     * @param today    5주 기간을 계산하기 위한 기준 날짜
      * @return 최근 주부터 5주 전까지의 주별 매출액 리스트
-     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
+     *                         발생
      */
     public List<Long> getSalesForLast5Weeks(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
@@ -200,11 +207,12 @@ public class BranchService {
      * 10번
      * 현재 연도의 1월부터 12월까지 각 월별 매출액을 조회합니다.
      * 
-     * @param branchId 매출을 조회할 지점의 ID 
-     * @param today 현재 연도를 가져오기 위한 기준 날짜
+     * @param branchId 매출을 조회할 지점의 ID
+     * @param today    현재 연도를 가져오기 위한 기준 날짜
      * @return 1월부터 12월까지 순서대로 정렬된 월별 매출액 리스트.
      *         리스트의 인덱스는 (월-1)을 의미합니다. (예: 인덱스 0 = 1월 매출)
-     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
+     *                         발생
      */
     public List<Long> getSalesForThisYear(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
@@ -226,16 +234,16 @@ public class BranchService {
      * 날짜 범위가 지정된 경우 해당 기간의 주문만 조회하며,
      * 날짜 범위가 지정되지 않은 경우 전체 주문을 조회합니다.
      *
-     * @param pageable 페이지네이션 정보를 담은 객체
-     * @param branchId 조회할 지점의 ID
+     * @param pageable  페이지네이션 정보를 담은 객체
+     * @param branchId  조회할 지점의 ID
      * @param startDate 조회 시작 날짜 (null 가능)
-     * @param endDate 조회 종료 날짜 (null 가능)
+     * @param endDate   조회 종료 날짜 (null 가능)
      * @return 지점의 주문 내역을 담은 Page 객체
-     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
+     *                         발생
      */
     public Page<ProductOrder> getOrdersFromConditions(
-        Pageable pageable, long branchId, LocalDate startDate, LocalDate endDate
-    ) {
+            Pageable pageable, long branchId, LocalDate startDate, LocalDate endDate) {
         Branch branch = findBranchIdOrException(branchId);
         return getOrders(pageable, branch, startDate, endDate);
     }
@@ -245,9 +253,9 @@ public class BranchService {
      * 관리자를 위한 주문 내역을 페이지네이션하여 조회합니다.
      * 지점명과 날짜 범위를 기준으로 필터링된 주문을 반환합니다.
      *
-     * @param pageable 페이지네이션 정보를 담은 객체
-     * @param startDate 조회 시작 날짜 (null 가능)
-     * @param endDate 조회 종료 날짜 (null 가능) 
+     * @param pageable   페이지네이션 정보를 담은 객체
+     * @param startDate  조회 시작 날짜 (null 가능)
+     * @param endDate    조회 종료 날짜 (null 가능)
      * @param branchName 조회할 지점명 (null 가능)
      * @return 필터링된 주문 내역을 담은 Page 객체
      *         - 지점명이 존재하는 경우: 해당 지점의 주문만 반환
@@ -256,13 +264,12 @@ public class BranchService {
      *         - 날짜 범위가 없는 경우: 전체 기간의 주문 반환
      */
     public Page<ProductOrder> getOrdersFromConditionsForAdmin(
-        Pageable pageable, LocalDate startDate, LocalDate endDate, String branchName
-    ) {
+            Pageable pageable, LocalDate startDate, LocalDate endDate, String branchName) {
         Branch branch = branchRepo.findByName(branchName).orElse(null);
         Page<ProductOrder> orders;
 
         // 지점명이 존재하는 경우 해당 지점의 주문을 조회
-        if(branch != null) {
+        if (branch != null) {
             orders = getOrders(pageable, branch, startDate, endDate);
         } else {
             if (startDate == null || endDate == null) {
@@ -278,10 +285,10 @@ public class BranchService {
      * 지점의 주문 내역을 날짜 범위에 따라 페이지네이션하여 조회합니다.
      * 날짜 범위가 지정되지 않은 경우 해당 지점의 전체 주문을 조회합니다.
      *
-     * @param pageable 페이지네이션 정보를 담은 객체
-     * @param branch 주문을 조회할 지점 엔티티
+     * @param pageable  페이지네이션 정보를 담은 객체
+     * @param branch    주문을 조회할 지점 엔티티
      * @param startDate 조회 시작 날짜 (null 가능)
-     * @param endDate 조회 종료 날짜 (null 가능)
+     * @param endDate   조회 종료 날짜 (null 가능)
      * @return 지점의 주문 내역을 담은 Page 객체
      */
     private Page<ProductOrder> getOrders(Pageable pageable, Branch branch, LocalDate startDate, LocalDate endDate) {
@@ -298,11 +305,12 @@ public class BranchService {
      * 각 월의 매출 증가율은 전월 대비 증감률을 계산한 값입니다.
      *
      * @param branchId 매출 증가율을 조회할 지점의 ID
-     * @param today 12개월 기간을 계산하기 위한 기준 날짜
+     * @param today    12개월 기간을 계산하기 위한 기준 날짜
      * @return 최근 달부터 12개월 전까지의 매출 증가율 리스트 (단위: %)
      *         리스트의 첫 번째 요소가 가장 최근 월의 증가율이며,
      *         마지막 요소가 12개월 전의 증가율입니다.
-     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
+     *                         발생
      */
     public List<Double> getSalesGrowthRateForLast12Months(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
@@ -316,6 +324,7 @@ public class BranchService {
     /**
      * 13번
      * 지점의 재고 목록 조회
+     * 
      * @param branchId 조회할 지점의 ID (null 가능)
      *                 - 지점 ID가 null인 경우 본사 기준으로 전체 지점의 재고 목록을 조회
      * @return 지점의 재고 목록
@@ -328,6 +337,7 @@ public class BranchService {
     /**
      * 14번
      * 지점의 발주 내역 조회
+     * 
      * @param branchId 조회할 지점의 ID (null 가능)
      *                 - 지점 ID가 null인 경우 본사 기준으로 전체 지점의 발주 내역을 조회
      * @param pageable 페이지네이션 정보를 담은 객체
@@ -341,10 +351,12 @@ public class BranchService {
     /**
      * 안 쓰여있던 기능
      * 특정 지점에서 발주 요청 (지점만 가능)
-     * @param branchId 발주 요청을 하는 지점의 ID
+     * 
+     * @param branchId     발주 요청을 하는 지점의 ID
      * @param ingredientId 발주할 재료의 ID
-     * @param quantity 발주 수량
-     * @throws CustomException 지점 ID 또는 재료 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND 또는 ErrorEnum.INGREDIENT_NOT_FOUND와 함께 발생
+     * @param quantity     발주 수량
+     * @throws CustomException 지점 ID 또는 재료 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND
+     *                         또는 ErrorEnum.INGREDIENT_NOT_FOUND와 함께 발생
      */
     public void requestStockOrder(long branchId, long ingredientId, int quantity) {
         Branch branch = findBranchIdOrException(branchId);
@@ -355,6 +367,7 @@ public class BranchService {
     /**
      * 5번
      * 전체 지점 수 조회
+     * 
      * @return 전체 지점 수
      */
     public long getAllBranchCount() {
@@ -364,6 +377,7 @@ public class BranchService {
     /**
      * 17번
      * 전체 지점 조회
+     * 
      * @return 전체 지점 목록
      */
     public List<BranchRepoDTO.BranchInfo> getAllBranches() {
@@ -373,6 +387,7 @@ public class BranchService {
     /**
      * 18번
      * 특정 지점 상세보기
+     * 
      * @param branchId 조회할 지점의 ID
      * @return 지점 상세 정보
      * @throws CustomException 지점 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
@@ -385,8 +400,9 @@ public class BranchService {
     /**
      * 19번
      * 특정 지점 정보 수정(지점명, 연락처, 상태)
+     * 
      * @param branchId 수정할 지점의 ID
-     * @param req 수정할 지점 정보
+     * @param req      수정할 지점 정보
      */
     @Transactional
     public void updateBranch(long branchId, BranchUpdateReq req) {
@@ -398,6 +414,7 @@ public class BranchService {
     /**
      * 20번
      * 지점 등록 (본사만 가능)
+     * 
      * @param req 등록할 지점 정보
      */
     @Transactional
@@ -435,9 +452,9 @@ public class BranchService {
      * 지점의 최근 7일간 매출 성장률 추이를 계산하여 반환합니다.
      *
      * @param branchId 조회할 지점의 ID
-     * @param today 기준 날짜
+     * @param today    기준 날짜
      * @return 최근 7일간의 일별 매출 성장률을 담은 List (과거부터 현재 순으로 정렬)
-     * 각 요소는 해당 일자의 전년 대비 매출 성장률을 백분율로 나타낸 Double 값
+     *         각 요소는 해당 일자의 전년 대비 매출 성장률을 백분율로 나타낸 Double 값
      */
     public List<Double> getSalesGrowthTrend7Days(long branchId, LocalDate today) {
         Branch branch = findBranchIdOrException(branchId);
@@ -452,8 +469,8 @@ public class BranchService {
      * 특정 지점의 전일 대비 일일 매출 증가율을 계산합니다.
      *
      * @param branch 매출 증가율을 계산할 지점 엔티티
-     * @param date 매출 증가율을 계산할 날짜
-     * @return 전일 대비 매출 증가율(백분율). 전일 매출이 0이거나 
+     * @param date   매출 증가율을 계산할 날짜
+     * @return 전일 대비 매출 증가율(백분율). 전일 매출이 0이거나
      *         산술 예외가 발생하는 경우 0.0을 반환
      */
     private Double calculateDaySalesIncreaseRate(Branch branch, LocalDate date) {
@@ -494,8 +511,20 @@ public class BranchService {
      * @return 베스트셀러 상품 정보 목록 (판매량 순으로 정렬)
      * @throws CustomException 지점 ID가 존재하지 않는 경우 발생
      */
-    public List<BestsellerStats> getTop5BestsellersThisMonth(long branchId) {    
+    public List<BestsellerStats> getTop5BestsellersThisMonth(long branchId) {
         Branch branch = findBranchIdOrException(branchId);
         return productOrderService.getTop5BestsellersThisMonthFromBranch(branch);
+    }
+
+    /**
+     * 특정 지점의 분기별 재료 사용량 통계를 조회합니다.
+     *
+     * @param branchId 재료 사용량 통계를 조회할 지점의 ID
+     * @return 각 재료의 분기별 사용량 통계가 담긴 QuarterlyIngredientUsageStats 객체 리스트
+     * @throws CustomException 지점 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
+     */
+    public List<QuarterlyIngredientUsageStats> getQuarterlyIngredientUsageStats(long branchId) {
+        Branch branch = findBranchIdOrException(branchId);
+        return productOrderService.getQuarterlyIngredientUsageStatsFromBranch(branch);
     }
 }

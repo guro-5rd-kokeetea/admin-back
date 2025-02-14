@@ -22,14 +22,16 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
     public long getSalesFromDate(@Param("date") LocalDate date);
 
     @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.branch = :branch AND p.orderDate BETWEEN :startDate AND :endDate")
-    public long getBranchSalesBetweenDates(@Param("branch") Branch branch, @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
+    public long getBranchSalesBetweenDates(@Param("branch") Branch branch, @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
 
     @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.orderDate BETWEEN :startDate AND :endDate")
     public long getSalesBetweenDates(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
-    
+
     public Page<ProductOrder> findAllByBranch(Branch branch, Pageable pageable);
-    
-    public Page<ProductOrder> findAllByBranchAndDateBetween(Branch branch, LocalDate startDate, LocalDate endDate, Pageable pageable);
+
+    public Page<ProductOrder> findAllByBranchAndDateBetween(Branch branch, LocalDate startDate, LocalDate endDate,
+            Pageable pageable);
 
     @SuppressWarnings("null")
     public Page<ProductOrder> findAll(Pageable pageable);
@@ -45,12 +47,12 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      *         데이터가 없는 경우 Optional.empty()를 반환합니다.
      */
     @Query("""
-        SELECT EXTRACT(HOUR FROM p.date)
-        FROM ProductOrder p
-        GROUP BY EXTRACT(HOUR FROM p.date)
-        ORDER BY COUNT(p) DESC
-        LIMIT 1
-    """)
+                SELECT EXTRACT(HOUR FROM p.date)
+                FROM ProductOrder p
+                GROUP BY EXTRACT(HOUR FROM p.date)
+                ORDER BY COUNT(p) DESC
+                LIMIT 1
+            """)
     Optional<Integer> getPeakTime();
 
     /**
@@ -62,12 +64,12 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
      */
     @Query("""
-        SELECT CAST(COUNT(CASE WHEN p.coupon IS NOT NULL THEN 1 END) AS double) / COUNT(p) * 100
-        FROM ProductOrder p
-        WHERE EXTRACT(MONTH FROM p.date) = EXTRACT(MONTH FROM :date)
-        AND EXTRACT(YEAR FROM p.date) = EXTRACT(YEAR FROM :date)
-        AND p.branch = :branch
-    """)
+                SELECT CAST(COUNT(CASE WHEN p.coupon IS NOT NULL THEN 1 END) AS double) / COUNT(p) * 100
+                FROM ProductOrder p
+                WHERE EXTRACT(MONTH FROM p.date) = EXTRACT(MONTH FROM :date)
+                AND EXTRACT(YEAR FROM p.date) = EXTRACT(YEAR FROM :date)
+                AND p.branch = :branch
+            """)
     Optional<Double> getCouponUsageRateForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
 
     /**
@@ -79,12 +81,12 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
      */
     @Query("""
-        SELECT SUM(p.billedAmount)
-        FROM ProductOrder p
-        WHERE EXTRACT(MONTH FROM p.date) = EXTRACT(MONTH FROM :date)
-        AND EXTRACT(YEAR FROM p.date) = EXTRACT(YEAR FROM :date)
-        AND p.branch = :branch
-    """)
+                SELECT SUM(p.billedAmount)
+                FROM ProductOrder p
+                WHERE EXTRACT(MONTH FROM p.date) = EXTRACT(MONTH FROM :date)
+                AND EXTRACT(YEAR FROM p.date) = EXTRACT(YEAR FROM :date)
+                AND p.branch = :branch
+            """)
     Optional<Long> getTotalSalesForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
 
     /**
@@ -99,18 +101,18 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      *         - orderedAmount: 해당 상품의 총 판매량
      */
     @Query("""
-        SELECT new guro.spring.admin.dto.repo.ProductOrderRepoDTO$BestsellerStats(
-            pod.product.name,
-            SUM(pod.quantity)
-        )
-        FROM ProductOrderDetail pod
-        WHERE EXTRACT(MONTH FROM pod.productOrder.date) = EXTRACT(MONTH FROM CURRENT_DATE)
-        AND EXTRACT(YEAR FROM pod.productOrder.date) = EXTRACT(YEAR FROM CURRENT_DATE)
-        AND pod.productOrder.branch = :branch
-        GROUP BY pod.product.name
-        ORDER BY SUM(pod.quantity) DESC
-        LIMIT 5
-    """)
+                SELECT new guro.spring.admin.dto.repo.ProductOrderRepoDTO$BestsellerStats(
+                    pod.product.name,
+                    SUM(pod.quantity)
+                )
+                FROM ProductOrderDetail pod
+                WHERE EXTRACT(MONTH FROM pod.productOrder.date) = EXTRACT(MONTH FROM CURRENT_DATE)
+                AND EXTRACT(YEAR FROM pod.productOrder.date) = EXTRACT(YEAR FROM CURRENT_DATE)
+                AND pod.productOrder.branch = :branch
+                GROUP BY pod.product.name
+                ORDER BY SUM(pod.quantity) DESC
+                LIMIT 5
+            """)
     List<ProductOrderRepoDTO.BestsellerStats> findTop5BestsellersThisMonthFromBranch(@Param("branch") Branch branch);
 
     /**
@@ -122,20 +124,64 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      * - 각 상품별 총 판매 수량(SUM(pod.quantity))을 합산합니다.
      * - 총 판매 수량을 기준으로 내림차순 정렬하여 상위 5개 상품을 선택합니다.
      *
-     * @return 이번 달에 가장 많이 팔린 상위 5개 상품의 이름과 총 판매 수량을 담은 {@link ProductOrderRepoDTO.BestsellerStats} 객체 리스트를 반환합니다.
+     * @return 이번 달에 가장 많이 팔린 상위 5개 상품의 이름과 총 판매 수량을 담은
+     *         {@link ProductOrderRepoDTO.BestsellerStats} 객체 리스트를 반환합니다.
      *         데이터가 없는 경우 빈 리스트를 반환합니다.
      */
     @Query("""
-        SELECT new guro.spring.admin.dto.repo.ProductOrderRepoDTO$BestsellerStats(
-            pod.product.name,
-            SUM(pod.quantity)
-        )
-        FROM ProductOrderDetail pod
-        WHERE EXTRACT(MONTH FROM pod.productOrder.date) = EXTRACT(MONTH FROM CURRENT_DATE)
-        AND EXTRACT(YEAR FROM pod.productOrder.date) = EXTRACT(YEAR FROM CURRENT_DATE)
-        GROUP BY pod.product.name
-        ORDER BY SUM(pod.quantity) DESC
-        LIMIT 5
-    """)
+                SELECT new guro.spring.admin.dto.repo.ProductOrderRepoDTO$BestsellerStats(
+                    pod.product.name,
+                    SUM(pod.quantity)
+                )
+                FROM ProductOrderDetail pod
+                WHERE EXTRACT(MONTH FROM pod.productOrder.date) = EXTRACT(MONTH FROM CURRENT_DATE)
+                AND EXTRACT(YEAR FROM pod.productOrder.date) = EXTRACT(YEAR FROM CURRENT_DATE)
+                GROUP BY pod.product.name
+                ORDER BY SUM(pod.quantity) DESC
+                LIMIT 5
+            """)
     List<ProductOrderRepoDTO.BestsellerStats> findTop5BestsellersThisMonth();
+
+    /**
+     * 특정 지점의 분기별 재료 사용량 통계를 조회합니다.
+     * 
+     * 이 메서드는 JPQL을 사용하여 다음 작업을 수행합니다:
+     * - 올해의 주문 데이터에서 각 분기별 재료 사용량을 계산
+     * - 각 달을 Q1(1-3월), Q2(4-6월), Q3(7-9월), Q4(10-12월)로 분류
+     * - 레시피 정보를 기반으로 각 주문에 사용된 재료량 계산 (주문수량 * 레시피당 재료량)
+     *
+     * @param branch 통계를 조회할 지점
+     * @return 분기별 재료 사용량 통계 목록. 각 항목은 다음 정보를 포함:
+     *         - ingredientName: 재료 이름
+     *         - quarter: 분기 (Q1, Q2, Q3, Q4)
+     *         - totalUsage: 해당 분기의 총 재료 사용량
+     */
+    @Query("""
+            SELECT new guro.spring.admin.dto.repo.ProductOrderRepoDTO$QuarterlyIngredientUsageStats(
+                i.name,
+                CASE
+                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 1 AND 3 THEN 'Q1'
+                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 4 AND 6 THEN 'Q2'
+                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 7 AND 9 THEN 'Q3'
+                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 10 AND 12 THEN 'Q4'
+                END,
+                SUM(pod.quantity * r.amount)
+            )
+            FROM ProductOrder po
+            JOIN po.pods pod
+            JOIN Recipe r ON r.product = pod.product
+            JOIN r.ingredient i
+            WHERE EXTRACT(YEAR FROM po.date) = EXTRACT(YEAR FROM CURRENT_DATE)
+            AND po.branch = :branch
+            GROUP BY
+                i.name,
+                CASE
+                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 1 AND 3 THEN 'Q1'
+                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 4 AND 6 THEN 'Q2'
+                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 7 AND 9 THEN 'Q3'
+                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 10 AND 12 THEN 'Q4'
+                END
+            """)
+    List<ProductOrderRepoDTO.QuarterlyIngredientUsageStats> findQuarterlyIngredientUsageStatsFromBranch(
+            @Param("branch") Branch branch);
 }
