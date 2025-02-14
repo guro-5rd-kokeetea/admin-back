@@ -7,8 +7,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
+import guro.spring.admin.dto.repo.ProductOrderRepoDTO;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.ProductOrder;
 
@@ -84,4 +86,56 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
         AND p.branch = :branch
     """)
     Optional<Long> getTotalSalesForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
+
+    /**
+     * 특정 지점의 이번 달 인기 상품 TOP 5를 조회합니다.
+     * ProductOrderDetail 데이터를 기반으로 제품별 총 주문 수량을 집계하여,
+     * 가장 많이 판매된 상품 5개를 반환합니다.
+     * 
+     * @param branch 베스트셀러를 조회할 지점
+     * @return 상품명과 총 판매량을 포함하는 BestsellerStats DTO의 리스트 (최대 5개)
+     *         각 DTO는 다음 정보를 포함:
+     *         - productName: 상품 이름
+     *         - orderedAmount: 해당 상품의 총 판매량
+     */
+    @Query("""
+        SELECT new guro.spring.admin.dto.repo.ProductOrderRepoDTO$BestsellerStats(
+            pod.product.name,
+            SUM(pod.quantity)
+        )
+        FROM ProductOrderDetail pod
+        WHERE EXTRACT(MONTH FROM pod.productOrder.date) = EXTRACT(MONTH FROM CURRENT_DATE)
+        AND EXTRACT(YEAR FROM pod.productOrder.date) = EXTRACT(YEAR FROM CURRENT_DATE)
+        AND pod.productOrder.branch = :branch
+        GROUP BY pod.product.name
+        ORDER BY SUM(pod.quantity) DESC
+        LIMIT 5
+    """)
+    List<ProductOrderRepoDTO.BestsellerStats> findTop5BestsellersThisMonthFromBranch(@Param("branch") Branch branch);
+
+    /**
+     * 이번 달에 가장 많이 팔린 상위 5개 상품의 통계를 조회합니다.
+     *
+     * 이 메서드는 JPQL을 사용하여 다음 작업을 수행합니다.
+     * - ProductOrderDetail 엔티티에서 현재 월과 연도에 해당하는 주문 상세 정보를 필터링합니다.
+     * - 상품 이름(pod.product.name)을 기준으로 그룹화합니다.
+     * - 각 상품별 총 판매 수량(SUM(pod.quantity))을 합산합니다.
+     * - 총 판매 수량을 기준으로 내림차순 정렬하여 상위 5개 상품을 선택합니다.
+     *
+     * @return 이번 달에 가장 많이 팔린 상위 5개 상품의 이름과 총 판매 수량을 담은 {@link ProductOrderRepoDTO.BestsellerStats} 객체 리스트를 반환합니다.
+     *         데이터가 없는 경우 빈 리스트를 반환합니다.
+     */
+    @Query("""
+        SELECT new guro.spring.admin.dto.repo.ProductOrderRepoDTO$BestsellerStats(
+            pod.product.name,
+            SUM(pod.quantity)
+        )
+        FROM ProductOrderDetail pod
+        WHERE EXTRACT(MONTH FROM pod.productOrder.date) = EXTRACT(MONTH FROM CURRENT_DATE)
+        AND EXTRACT(YEAR FROM pod.productOrder.date) = EXTRACT(YEAR FROM CURRENT_DATE)
+        GROUP BY pod.product.name
+        ORDER BY SUM(pod.quantity) DESC
+        LIMIT 5
+    """)
+    List<ProductOrderRepoDTO.BestsellerStats> findTop5BestsellersThisMonth();
 }
