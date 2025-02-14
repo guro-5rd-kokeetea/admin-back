@@ -38,7 +38,9 @@ public enum ErrorEnum {
     EMPLOYEE_NOT_IN_BRANCH(400, "EMPLOYEE_NOT_IN_BRANCH", "해당 지점의 직원이 아닙니다."),
     STOCK_ORDER_NOT_FOUND(404, "STOCK_ORDER_NOT_FOUND", "해당 발주 내역이 존재하지 않습니다."),
     INVALID_STOCK_ORDER_STATUS(400, "INVALID_ORDER_STATUS", "유효하지 않은 발주 상태입니다."),
-    INGREDIENT_NOT_FOUND(404, "INGREDIENT_NOT_FOUND", "재료를 찾을 수 없습니다.");
+    INGREDIENT_NOT_FOUND(404, "INGREDIENT_NOT_FOUND", "재료를 찾을 수 없습니다."),
+    ORDER_NOT_FOUND(404, "ORDER_NOT_FOUND", "주문을 찾을 수 없습니다."),
+    ;
 
     public final int code;
     public final String status;

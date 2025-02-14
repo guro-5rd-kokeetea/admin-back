@@ -2,9 +2,11 @@ package guro.spring.admin.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import guro.spring.admin.dto.resp.OrderDetailResp;
 import guro.spring.admin.service.ProductOrderService;
 import lombok.RequiredArgsConstructor;
 
@@ -24,5 +26,18 @@ public class OrderController {
     @GetMapping("/peak-time")
     public ResponseEntity<Integer> getPeakTime() {
         return ResponseEntity.ok(productOrderService.getPeakTime());
+    }
+
+    /**
+     * 12번
+     * 주문 ID를 기반으로 특정 주문의 상세 정보를 조회합니다.
+     *
+     * @param orderId 상세 정보를 조회할 주문의 고유 식별자
+     * @return OrderDetailResp에 담긴 주문 상세 정보를 포함하는 ResponseEntity
+     * @throws CustomException 주문을 찾을 수 없거나 기타 비즈니스 로직 오류 발생 시
+     */
+    @GetMapping("/detail/{orderId}")
+    public ResponseEntity<OrderDetailResp> getOrderDetail(@PathVariable long orderId) {
+        return ResponseEntity.ok(productOrderService.getDetail(orderId));
     }
 }
