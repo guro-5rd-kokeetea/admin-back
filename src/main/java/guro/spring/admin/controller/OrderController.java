@@ -3,14 +3,17 @@ package guro.spring.admin.controller;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import guro.spring.admin.dto.req.BranchIdReq;
 import guro.spring.admin.dto.resp.OrderDetailResp;
+import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.service.BranchService;
 import guro.spring.admin.service.ProductOrderService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RequestMapping("/api/orders")
@@ -53,7 +56,28 @@ public class OrderController {
      * @return 쿠폰 사용/미사용 매출 비율을 담은 ResponseEntity (HTTP 상태 코드 200 OK)
      */
     @GetMapping("/coupon/uses-ratio")
-    public ResponseEntity<?> getSalesRatioWithAndWithoutCoupon(@RequestParam Long branchId) {
-        return ResponseEntity.ok(branchService.getSalesRatioWithAndWithoutCouponThisMonth(branchId));
+    public ResponseEntity<?> getSalesRatioWithAndWithoutCoupon(@ModelAttribute @Valid BranchIdReq req) {
+        return ResponseEntity.ok(branchService.getSalesRatioWithAndWithoutCouponThisMonth(req.branchId()));
+    }
+
+    /**
+     * 특정 지점의 이번 달 최고 판매 상품 Top 5를 조회합니다.
+     *
+     * @param req 지점 ID를 담은 요청 객체
+     * @return Top 5 최고 판매 상품 목록을 담은 ResponseEntity (HTTP 상태 코드 200 OK)
+     */
+    @GetMapping("/bestsellers/top5")
+    public ResponseEntity<?> getTop5BestsellersThisMonth(@ModelAttribute @Valid BranchIdReq req) {
+        return ResponseEntity.ok(branchService.getTop5BestsellersThisMonth(req.branchId()));
+    }
+
+    /**
+     * 본사의 이번 달 최고 판매 상품 Top 5를 조회합니다.
+     *
+     * @return 이번 달 전체 지점의 베스트셀러 상품 5개 (판매량 내림차순)
+     */
+    @GetMapping("/bestsellers/top5/all")
+    public ResponseEntity<?> getTop5BestsellersThisMonth() {
+        return ResponseEntity.ok(productOrderService.getTop5BestsellersThisMonth());
     }
 }

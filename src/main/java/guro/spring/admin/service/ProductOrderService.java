@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import guro.spring.admin.dto.repo.ProductOrderRepoDTO.BestsellerStats;
 import guro.spring.admin.dto.resp.OrderDetailResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Option;
@@ -301,5 +302,28 @@ public class ProductOrderService {
      */
     public long getTotalSalesForMonth(LocalDate date, Branch branch) {
         return productOrderRepo.getTotalSalesForMonth(date, branch).orElse(0L);
+    }
+
+    /**
+     * 특정 지점의 이번 달 베스트셀러 5개 상품을 조회합니다.
+     *
+     * @param branch 베스트셀러를 조회할 지점 객체
+     * @return 이번 달 해당 지점의 베스트셀러 상품 5개 (판매량 내림차순)
+     *         - BestsellerStats 객체는 상품 정보와 총 판매량을 포함합니다.
+     */
+    public List<BestsellerStats> getTop5BestsellersThisMonthFromBranch(Branch branch) {
+        List<BestsellerStats> top5 = productOrderRepo.findTop5BestsellersThisMonthFromBranch(branch);
+        return top5;
+    }
+
+    /**
+     * 이번 달 베스트셀러 5개 상품을 조회합니다.
+     *
+     * @return 이번 달 전체 지점의 베스트셀러 상품 5개 (판매량 내림차순)
+     *         - BestsellerStats 객체는 상품 정보와 총 판매량을 포함합니다.
+     */
+    public List<BestsellerStats> getTop5BestsellersThisMonth() {
+        List<BestsellerStats> top5 = productOrderRepo.findTop5BestsellersThisMonth();
+        return top5;
     }
 }
