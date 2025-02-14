@@ -2,8 +2,11 @@ package guro.spring.admin.service;
 
 import guro.spring.admin.dto.repo.AttendanceRepoDTO;
 import guro.spring.admin.dto.resp.DayAttendanceStatsResp;
+import guro.spring.admin.entity.Attendance;
 import guro.spring.admin.entity.Employee;
 import guro.spring.admin.enums.AttendanceStatus;
+import guro.spring.admin.exception.CustomException;
+import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.AttendanceRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -13,12 +16,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class AttendanceService {
     private final AttendanceRepo attendanceRepo;
+    private final EmployeeService employeeService;
 
     /**
      * 25번
@@ -28,25 +33,26 @@ public class AttendanceService {
     public Page<AttendanceRepoDTO.AttendanceResp> getEmployeeAttendance(Employee employee, Pageable pageable) {
         return attendanceRepo.findByEmployee(employee, pageable);
     }
-   
+
     /**
      * 26번 - 이번 달 급여 업데이트를 위해 특정 직원의 이번 달 근태 내역 조회
      * 특정 직원의 이번 달 근태 내역 조회
      */
-//    @Transactional(readOnly = true)
-//    public List<Attendance> getEmployeeAttendanceForCurrentMonth(Branch branch, Employee employee) {
-//        // 직원이 속한 지점이 맞는지 확인
-//        if (!employee.getBranch().equals(branch)) {
-//            throw new CustomException(ErrorEnum.EMPLOYEE_NOT_IN_BRANCH);
-//        }
-//
-//        YearMonth currentMonth = YearMonth.now();
-//        return attendanceRepo.findByEmployeeAndCheckInTimeBetween(
-//                employee,
-//                currentMonth.atDay(1).atStartOfDay(),
-//                currentMonth.atEndOfMonth().atTime(23, 59, 59)
-//        );
-//    }
+    // @Transactional(readOnly = true)
+    // public List<Attendance> getEmployeeAttendanceForCurrentMonth(Branch branch,
+    // Employee employee) {
+    // // 직원이 속한 지점이 맞는지 확인
+    // if (!employee.getBranch().equals(branch)) {
+    // throw new CustomException(ErrorEnum.EMPLOYEE_NOT_IN_BRANCH);
+    // }
+    //
+    // YearMonth currentMonth = YearMonth.now();
+    // return attendanceRepo.findByEmployeeAndCheckInTimeBetween(
+    // employee,
+    // currentMonth.atDay(1).atStartOfDay(),
+    // currentMonth.atEndOfMonth().atTime(23, 59, 59)
+    // );
+    // }
 
     /**
      * 34번
@@ -67,8 +73,7 @@ public class AttendanceService {
                     "on_time", 0.0,
                     "late", 0.0,
                     "left_early", 0.0,
-                    "absent", 0.0
-            )));
+                    "absent", 0.0)));
         }
 
         // 통계 데이터 변환
@@ -100,48 +105,126 @@ public class AttendanceService {
         return statisticsList;
     }
     // 응답 예시
-    /*{
-        "sunday": {
-        "on_time": 80.0,
-                "late": 10.0,
-                "left_early": 5.0,
-                "absent": 5.0
-        },
-            "monday": {
-            "on_time": 85.0,
-                    "late": 5.0,
-                    "left_early": 7.0,
-                    "absent": 3.0
-        },
-            "tuesday": {
-            "on_time": 90.0,
-                    "late": 3.0,
-                    "left_early": 5.0,
-                    "absent": 2.0
-        },
-            "wednesday": {
-            "on_time": 88.0,
-                    "late": 4.0,
-                    "left_early": 6.0,
-                    "absent": 2.0
-        },
-            "thursday": {
-            "on_time": 82.0,
-                    "late": 6.0,
-                    "left_early": 8.0,
-                    "absent": 4.0
-        },
-            "friday": {
-            "on_time": 78.0,
-                    "late": 10.0,
-                    "left_early": 7.0,
-                    "absent": 5.0
-        },
-            "saturday": {
-            "on_time": 75.0,
-                    "late": 12.0,
-                    "left_early": 8.0,
-                    "absent": 5.0
+    /*
+     * {
+     * "sunday": {
+     * "on_time": 80.0,
+     * "late": 10.0,
+     * "left_early": 5.0,
+     * "absent": 5.0
+     * },
+     * "monday": {
+     * "on_time": 85.0,
+     * "late": 5.0,
+     * "left_early": 7.0,
+     * "absent": 3.0
+     * },
+     * "tuesday": {
+     * "on_time": 90.0,
+     * "late": 3.0,
+     * "left_early": 5.0,
+     * "absent": 2.0
+     * },
+     * "wednesday": {
+     * "on_time": 88.0,
+     * "late": 4.0,
+     * "left_early": 6.0,
+     * "absent": 2.0
+     * },
+     * "thursday": {
+     * "on_time": 82.0,
+     * "late": 6.0,
+     * "left_early": 8.0,
+     * "absent": 4.0
+     * },
+     * "friday": {
+     * "on_time": 78.0,
+     * "late": 10.0,
+     * "left_early": 7.0,
+     * "absent": 5.0
+     * },
+     * "saturday": {
+     * "on_time": 75.0,
+     * "late": 12.0,
+     * "left_early": 8.0,
+     * "absent": 5.0
+     * }
+     * }
+     */
+
+    /**
+     * 모든 직원의 근태 기록을 초기화합니다.
+     * 이 메서드는 모든 직원을 조회하고 각 직원에 대한 초기 근태 기록을 생성합니다.
+     * 새로운 근태 추적 기간이 시작될 때 사용하도록 설계되었습니다.
+     */
+    @Transactional
+    public void initAttendanceForAllEmployees() {
+        List<Employee> employees = employeeService.getAll();
+        for (Employee employee : employees) {
+            initAttendanceRecord(employee);
         }
-    }*/
+    }
+
+    /**
+     * 주어진 직원의 근태 기록을 초기화합니다.
+     * 이 메서드는 직원의 정보를 사용하여 새로운 근태 기록을 생성하고
+     * 이를 근태 저장소에 저장합니다.
+     *
+     * @param employee 근태 기록을 초기화할 직원
+     */
+    @Transactional
+    private void initAttendanceRecord(Employee employee) {
+        Attendance attendance = new Attendance(employee);
+        attendanceRepo.save(attendance);
+    }
+
+    /**
+     * 직원의 출근 및 퇴근 시간을 기록합니다.
+     * 
+     * @param employee 기록할 직원 객체
+     * @param checkInTime 출근 시간
+     * @param checkOutTime 퇴근 시간
+     * @throws CustomException 근태 기록을 찾을 수 없는 경우 발생
+     */
+    @Transactional
+    public void recordEmployeeAttendance(Employee employee, LocalDateTime checkInTime, LocalDateTime checkOutTime) {
+        LocalDateTime originalCheckInTime = employee.getPosition().getCheckInTime();
+        LocalDateTime originalCheckOutTime = employee.getPosition().getCheckOutTime();
+
+        // 정상 출근
+        boolean isCheckInValid = false;
+        if (checkInTime != null) {
+            isCheckInValid = checkInTime.isAfter(originalCheckInTime.minusNanos(1));
+        }
+
+        // 정상 퇴근
+        boolean isCheckOutValid = false;
+        if (checkOutTime != null) {
+            isCheckOutValid = checkOutTime.isBefore(originalCheckOutTime.plusNanos(1));
+        }
+
+        Attendance attendance = attendanceRepo.findTopByEmployeeOrderById(employee)
+                .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
+
+        // 근태 상태 업데이트
+        attendance.updateStatus(isCheckInValid, isCheckOutValid);
+        if(!attendance.getStatus().equals(AttendanceStatus.결근)) {
+            attendance.setCheckInTime(checkInTime);
+            attendance.setCheckOutTime(checkOutTime);
+        }
+
+        attendanceRepo.save(attendance);
+    }
+
+    /**
+     * 주어진 직원의 가장 최근 근태 기록을 조회합니다.
+     *
+     * @param employee 최근 근태 기록을 조회할 직원
+     * @return 지정된 직원의 가장 최근 근태 기록
+     * @throws CustomException 주어진 직원에 대한 근태 기록을 찾을 수 없는 경우 발생
+     */
+    public Attendance getRecentAttendance(Employee employee) {
+        return attendanceRepo.findTopByEmployeeOrderById(employee)
+                .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
+    }
 }

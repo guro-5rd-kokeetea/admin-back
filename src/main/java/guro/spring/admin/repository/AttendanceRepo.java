@@ -13,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
 
@@ -69,4 +70,6 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
      * 전체 근태 개수 조회 (오늘 전까지)
      */
     long countByCheckInTimeBefore(LocalDate today);
+
+    Optional<Attendance> findTopByEmployeeOrderById(Employee employee);
 }
