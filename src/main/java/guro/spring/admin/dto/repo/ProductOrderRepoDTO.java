@@ -10,4 +10,12 @@ public class ProductOrderRepoDTO {
             Long orderedAmount // 총 판매량
     ) {
     }
+
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public static record QuarterlyIngredientUsageStats(
+            String ingredientName, // 재료 이름
+            String quarter, // 분기 (Q1, Q2, Q3, Q4)
+            Long totalUsage // 해당 분기의 총 사용량
+    ) {
+    }
 }

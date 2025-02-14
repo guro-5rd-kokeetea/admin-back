@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.BestsellerStats;
+import guro.spring.admin.dto.repo.ProductOrderRepoDTO.QuarterlyIngredientUsageStats;
 import guro.spring.admin.dto.resp.OrderDetailResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Option;
@@ -183,7 +184,7 @@ public class ProductOrderService {
      * 특정 지점의 전체 주문 내역을 페이지네이션하여 조회합니다.
      * 
      * @param pageable 페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
-     * @param branch 주문을 조회할 지점 엔티티
+     * @param branch   주문을 조회할 지점 엔티티
      * @return 해당 지점의 모든 주문을 페이지네이션하여 담은 Page 객체
      */
     public Page<ProductOrder> getOrdersFromBranch(Pageable pageable, Branch branch) {
@@ -193,10 +194,10 @@ public class ProductOrderService {
     /**
      * 특정 지점의 주문 내역을 지정된 날짜 범위로 필터링하여 페이지네이션하여 조회합니다.
      *
-     * @param pageable 페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
-     * @param branch 주문을 조회할 지점 엔티티
-     * @param startDate 조회 시작 날짜 
-     * @param endDate 조회 종료 날짜
+     * @param pageable  페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
+     * @param branch    주문을 조회할 지점 엔티티
+     * @param startDate 조회 시작 날짜
+     * @param endDate   조회 종료 날짜
      * @return 지점의 필터링된 주문 내역을 담은 Page 객체
      */
     public Page<ProductOrder> getOrdersFromBranchBetweenDates(
@@ -217,9 +218,9 @@ public class ProductOrderService {
     /**
      * 특정 날짜 범위의 주문 내역을 페이지네이션하여 조회합니다.
      * 
-     * @param pageable 페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
+     * @param pageable  페이지네이션 정보를 담은 객체 (페이지 번호, 페이지 크기 등)
      * @param startDate 조회 시작 날짜
-     * @param endDate 조회 종료 날짜
+     * @param endDate   조회 종료 날짜
      * @return 해당 기간의 모든 주문을 페이지네이션하여 담은 Page 객체
      */
     public Page<ProductOrder> getOrdersBetweenDates(
@@ -231,7 +232,7 @@ public class ProductOrderService {
      * 피크 타임(주문이 가장 많은 시간대)을 조회합니다.
      *
      * @return 주문량이 가장 많은 시간대를 정수로 반환 (0-23)
-     *        데이터가 없는 경우 -1을 반환할 수 있습니다.
+     *         데이터가 없는 경우 -1을 반환할 수 있습니다.
      */
     public int getPeakTime() {
         return productOrderRepo.getPeakTime().orElse(-1);
@@ -251,12 +252,12 @@ public class ProductOrderService {
 
         // 주문 상세 정보를 DTO로 변환
         // 메뉴 정보를 DTO로 변환
-        for(ProductOrderDetail pod : productOrder.getPods()) {
+        for (ProductOrderDetail pod : productOrder.getPods()) {
             Product product = pod.getProduct();
             List<OrderDetailResp.OptionDTO> optionDTOs = new ArrayList<>();
 
             // 메뉴 옵션 정보를 DTO로 변환
-            for(ProductOrderDetailOption podo : pod.getPodos()) {
+            for (ProductOrderDetailOption podo : pod.getPodos()) {
                 Option option = podo.getOption();
                 optionDTOs.add(OrderDetailResp.OptionDTO.builder()
                         .name(option.getName())
@@ -285,7 +286,7 @@ public class ProductOrderService {
     /**
      * 특정 지점의 특정 월에 대한 쿠폰 사용률을 조회합니다.
      *
-     * @param date 조회할 월 (년도와 월 정보 사용)
+     * @param date   조회할 월 (년도와 월 정보 사용)
      * @param branch 쿠폰 사용률을 조회할 지점
      * @return 해당 월의 쿠폰 사용률 (Optional<Double>). 쿠폰 사용 정보가 없으면 0.0을 반환.
      */
@@ -296,7 +297,7 @@ public class ProductOrderService {
     /**
      * 특정 지점의 특정 월의 총 매출액을 조회합니다.
      *
-     * @param date 조회할 월 (년도와 월 정보 사용)
+     * @param date   조회할 월 (년도와 월 정보 사용)
      * @param branch 총 매출액을 조회할 지점
      * @return 해당 월의 총 매출액 (Optional<Long>). 매출 정보가 없으면 0을 반환.
      */
@@ -325,5 +326,20 @@ public class ProductOrderService {
     public List<BestsellerStats> getTop5BestsellersThisMonth() {
         List<BestsellerStats> top5 = productOrderRepo.findTop5BestsellersThisMonth();
         return top5;
+    }
+
+    /**
+     * 특정 지점의 분기별 재료 사용량 통계를 조회합니다.
+     * 이 메서드는 해당 지점에서 각 재료가 분기별로 얼마나 사용되었는지를 조회합니다.
+     *
+     * @param branch 분기별 재료 사용량을 조회할 지점 객체
+     * @return 해당 지점의 분기별 재료 사용량 통계 리스트.
+     *         각 QuarterlyIngredientUsageStats 객체는 다음 정보를 포함합니다:
+     *         - 재료 이름
+     *         - 분기 (Q1, Q2, Q3, Q4)
+     *         - 해당 분기의 총 사용량
+     */
+    public List<QuarterlyIngredientUsageStats> getQuarterlyIngredientUsageStatsFromBranch(Branch branch) {
+        return productOrderRepo.findQuarterlyIngredientUsageStatsFromBranch(branch);
     }
 }
