@@ -20,7 +20,7 @@ public class InventoryController {
 
     /**
      * 32번
-     * 특정 지점의 분기별 재료 소진율을 조회합니다.
+     * 특정 지점의 분기별 재료 소진량을 조회합니다.
      *
      * @param req 지점 ID를 담은 요청 객체
      * @return 각 분기별 재료 사용량 통계를 포함하는 ResponseEntity (HTTP 상태 코드 200 OK).
