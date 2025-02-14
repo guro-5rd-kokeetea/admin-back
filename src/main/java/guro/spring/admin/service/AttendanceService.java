@@ -38,20 +38,20 @@ public class AttendanceService {
      * 26번 - 이번 달 급여 업데이트를 위해 특정 직원의 이번 달 근태 내역 조회
      * 특정 직원의 이번 달 근태 내역 조회
      */
-    @Transactional(readOnly = true)
-    public List<Attendance> getEmployeeAttendanceForCurrentMonth(Branch branch, Employee employee) {
-        // 직원이 속한 지점이 맞는지 확인
-        if (!employee.getBranch().equals(branch)) {
-            throw new CustomException(ErrorEnum.EMPLOYEE_NOT_IN_BRANCH);
-        }
-
-        YearMonth currentMonth = YearMonth.now();
-        return attendanceRepo.findByEmployeeAndCheckInTimeBetween(
-                employee,
-                currentMonth.atDay(1).atStartOfDay(),
-                currentMonth.atEndOfMonth().atTime(23, 59, 59)
-        );
-    }
+//    @Transactional(readOnly = true)
+//    public List<Attendance> getEmployeeAttendanceForCurrentMonth(Branch branch, Employee employee) {
+//        // 직원이 속한 지점이 맞는지 확인
+//        if (!employee.getBranch().equals(branch)) {
+//            throw new CustomException(ErrorEnum.EMPLOYEE_NOT_IN_BRANCH);
+//        }
+//
+//        YearMonth currentMonth = YearMonth.now();
+//        return attendanceRepo.findByEmployeeAndCheckInTimeBetween(
+//                employee,
+//                currentMonth.atDay(1).atStartOfDay(),
+//                currentMonth.atEndOfMonth().atTime(23, 59, 59)
+//        );
+//    }
 
     /**
      * 34번
