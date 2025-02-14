@@ -15,8 +15,9 @@ public class BranchRepoDTO {
     ) {}
 
     public static record BranchInfo(
-            String email, // 이메일
+            long id, // 지점 ID
             String name, // 지점명
+            String email, // 이메일
             String address, // 주소
             String phone // 전화번호
     ) {}

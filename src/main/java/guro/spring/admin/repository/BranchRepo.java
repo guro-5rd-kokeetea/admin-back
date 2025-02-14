@@ -49,7 +49,7 @@ public interface BranchRepo extends JpaRepository<Branch, Long> {
      */
     @Query("""
         SELECT new guro.spring.admin.dto.repo.BranchRepoDTO$BranchInfo(
-            b.email, b.name, b.address, b.phone
+            b.id ,b.name, b.email, b.address, b.phone
         )
         FROM Branch b
        """)
