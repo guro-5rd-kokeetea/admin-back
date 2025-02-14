@@ -415,4 +415,22 @@ public class BranchService {
                 .build();
         branchRepo.save(branch);
     }
+
+    /**
+     * 지점의 최근 7일간의 매출 추이를 조회합니다.
+     * 
+     * @param branchId 매출 추이를 조회할 지점의 ID
+     * @return 최근 7일간의 일별 매출액 리스트 (최신 날짜부터 과거 순으로 정렬)
+     * @throws CustomException 지점 ID가 존재하지 않는 경우 발생
+     */
+    public List<Long> getSalesTrend7Days(long branchId) {
+        Branch branch = findBranchIdOrException(branchId);
+        List<Long> salesList = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            LocalDate date = LocalDate.now().minusDays(i);
+            long totalSales = productOrderService.getDayTotalSalesFromBranch(branch, date);
+            salesList.add(totalSales);
+        }
+        return salesList;
+    }
 }

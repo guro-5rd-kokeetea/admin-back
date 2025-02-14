@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 import guro.spring.admin.service.ProductOrderService;
 import lombok.RequiredArgsConstructor;
 
-@RequestMapping("/orders")
+@RequestMapping("/api/orders")
 @RequiredArgsConstructor
 @RestController
 public class OrderController {
