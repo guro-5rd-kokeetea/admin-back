@@ -29,11 +29,15 @@ public class Employee {
     @JoinColumn(nullable = false)
     private Position position; // 직급
 
-    // 직원 정보(이름, 연락처, 직책) 수정 메소드
-    public void updateEmployee(String name, String phone, Position position) {
+    @Column(nullable = false)
+    private String cardUuid; // 카드 UUID
+
+    // 직원 정보(이름, 연락처, 직책, 카드 UUID) 수정 메소드
+    public void updateEmployee(Position position, String name, String phone, String cardUuid) {
         this.name = name;
         this.phone = phone;
         this.position = position;
+        this.cardUuid = cardUuid;
     }
 
     // 급여 업데이트
@@ -43,11 +47,12 @@ public class Employee {
 
     // 생성자 메소드
     @Builder
-    public Employee(String name, String phone, Branch branch, Position position) {
+    public Employee(String name, String phone, Branch branch, Position position, String cardUuid) {
         this.name = name;
         this.phone = phone;
         this.position = position;
         this.salary = position.getSalary(); // 직급의 기본 급여로 초기화
         this.branch = branch;
+        this.cardUuid = cardUuid;
     }
 }
