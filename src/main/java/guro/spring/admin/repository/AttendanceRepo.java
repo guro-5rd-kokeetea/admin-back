@@ -21,7 +21,7 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
      */
     @Query("""
         SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$AttendanceResp(
-            FUNCTION('DATE', a.checkInTime)
+            FUNCTION('DATE', a.checkInTime),
             a.checkInTime,
             a.checkOutTime,
             a.status
