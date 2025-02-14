@@ -8,6 +8,8 @@ import guro.spring.admin.Utils;
 import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
 import guro.spring.admin.dto.repo.BranchRepoDTO;
 import guro.spring.admin.dto.repo.StockOrderRepoDTO;
+import guro.spring.admin.dto.req.BranchRegisterReq;
+import guro.spring.admin.dto.req.BranchUpdateReq;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Ingredient;
 import guro.spring.admin.entity.ProductOrder;
@@ -382,36 +384,29 @@ public class BranchService {
      * 19번
      * 특정 지점 정보 수정(지점명, 연락처, 상태)
      * @param branchId 수정할 지점의 ID
-     * @param name 지점명
-     * @param phone 연락처
-     * @param status 상태
+     * @param req 수정할 지점 정보
      */
     @Transactional
-    public void updateBranch(long branchId, String name, String phone, BranchStatus status) {
+    public void updateBranch(long branchId, BranchUpdateReq req) {
         Branch branch = findBranchIdOrException(branchId);
-        branch.updateBranch(name, phone, status);
+        branch.updateBranch(req.name(), req.phone(), req.status());
         branchRepo.save(branch);
     }
 
     /**
      * 20번
      * 지점 등록 (본사만 가능)
-     * @param email 이메일
-     * @param password 비밀번호
-     * @param name 지점명
-     * @param address 주소
-     * @param phone 연락처
-     * @param status 상태
+     * @param req 등록할 지점 정보
      */
     @Transactional
-    public void registerBranch(String email, String password, String name, String address, String phone, BranchStatus status) {
+    public void registerBranch(BranchRegisterReq req) {
         Branch branch = Branch.builder()
-                .email(email)
-                .password(password)
-                .name(name)
-                .address(address)
-                .phone(phone)
-                .status(status)
+                .email(req.email())
+                .password(req.password())
+                .name(req.name())
+                .address(req.address())
+                .phone(req.phone())
+                .status(BranchStatus.영업)
                 .build();
         branchRepo.save(branch);
     }
