@@ -18,23 +18,23 @@ public interface StockOrderRepo extends JpaRepository<StockOrder, Long> {
      */
     @Query("""
         SELECT new guro.spring.admin.dto.repo.StockOrderRepoDTO$StockOrderStats(
-            NULL, so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus
+            so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus, NULL
         )
         FROM StockOrder so
         WHERE so.branch = :branch
         """)
-    Page<StockOrderRepoDTO.StockOrderStats> findStockOrdersByBranch(@Param("branch") Branch branch, Pageable pageable);
+    Page<StockOrderRepoDTO.StockOrders> findStockOrdersByBranch(@Param("branch") Branch branch, Pageable pageable);
 
     /**
      * 전체 지점의 발주 내역 조회 (페이지네이션 적용) 본사 전용
      */
     @Query("""
         SELECT new guro.spring.admin.dto.repo.StockOrderRepoDTO$StockOrderStats(
-            so.branch.name, so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus
+            so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus, so.branch.name
         )
         FROM StockOrder so
         """)
-    Page<StockOrderRepoDTO.StockOrderStats> findAllStockOrders(Pageable pageable);
+    Page<StockOrderRepoDTO.StockOrders> findAllStockOrders(Pageable pageable);
 
     /**
      * 전체 지점의 분기별 발주 요청 재고 수량 조회 본사 전용
