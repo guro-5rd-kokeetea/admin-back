@@ -181,8 +181,8 @@ public class AttendanceService {
     /**
      * 직원의 출근 및 퇴근 시간을 기록합니다.
      * 
-     * @param employee 기록할 직원 객체
-     * @param checkInTime 출근 시간
+     * @param employee     기록할 직원 객체
+     * @param checkInTime  출근 시간
      * @param checkOutTime 퇴근 시간
      * @throws CustomException 근태 기록을 찾을 수 없는 경우 발생
      */
@@ -192,28 +192,54 @@ public class AttendanceService {
         LocalDateTime originalCheckOutTime = employee.getPosition().getCheckOutTime();
 
         // 정상 출근
-        boolean isCheckInValid = false;
-        if (checkInTime != null) {
-            isCheckInValid = checkInTime.isAfter(originalCheckInTime.minusNanos(1));
-        }
+        boolean isCheckInValid = isCheckInValid(checkInTime, originalCheckInTime);
 
         // 정상 퇴근
-        boolean isCheckOutValid = false;
-        if (checkOutTime != null) {
-            isCheckOutValid = checkOutTime.isBefore(originalCheckOutTime.plusNanos(1));
-        }
+        boolean isCheckOutValid = isCheckOutValid(checkOutTime, originalCheckOutTime);
 
         Attendance attendance = attendanceRepo.findTopByEmployeeOrderById(employee)
                 .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
 
         // 근태 상태 업데이트
         attendance.updateStatus(isCheckInValid, isCheckOutValid);
-        if(!attendance.getStatus().equals(AttendanceStatus.결근)) {
+        if (!attendance.getStatus().equals(AttendanceStatus.결근)) {
             attendance.setCheckInTime(checkInTime);
             attendance.setCheckOutTime(checkOutTime);
         }
 
         attendanceRepo.save(attendance);
+    }
+
+    /**
+     * 주어진 출근 시간이 유효한지 확인합니다.
+     *
+     * @param checkInTime         직원의 실제 출근 시간
+     * @param originalCheckInTime 직원의 원래 출근 시간
+     * @return 출근 시간이 유효하면 true, 그렇지 않으면 false
+     */
+    private boolean isCheckInValid(LocalDateTime checkInTime, LocalDateTime originalCheckInTime) {
+        if (checkInTime == null) {
+            return false;
+        }
+        return checkInTime.getHour() < originalCheckInTime.getHour() ||
+                (checkInTime.getHour() == originalCheckInTime.getHour()
+                        && checkInTime.getMinute() <= originalCheckInTime.getMinute());
+    }
+
+    /**
+     * 주어진 퇴근 시간이 유효한지 확인합니다.
+     *
+     * @param checkOutTime         직원의 실제 퇴근 시간
+     * @param originalCheckOutTime 직원의 원래 퇴근 시간
+     * @return 퇴근 시간이 유효하면 true, 그렇지 않으면 false
+     */
+    private boolean isCheckOutValid(LocalDateTime checkOutTime, LocalDateTime originalCheckOutTime) {
+        if (checkOutTime == null) {
+            return false;
+        }
+        return checkOutTime.getHour() > originalCheckOutTime.getHour() ||
+                (checkOutTime.getHour() == originalCheckOutTime.getHour()
+                        && checkOutTime.getMinute() >= originalCheckOutTime.getMinute());
     }
 
     /**
