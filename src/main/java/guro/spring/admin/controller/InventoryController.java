@@ -37,7 +37,7 @@ public class InventoryController {
     /**
      * 13. 재고 조회(지점)
      * GET/api/inventories?{param}
-     * @param branchId 지점 ID
+     * @param req 지점 ID를 포함하는 요청 객체
      * @return req 지점이 가지고 있는 재고 목록
      * {
      *     ingredient: [

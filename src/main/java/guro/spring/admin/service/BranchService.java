@@ -13,6 +13,7 @@ import guro.spring.admin.dto.repo.ProductOrderRepoDTO.QuarterlyIngredientUsageSt
 import guro.spring.admin.dto.repo.StockOrderRepoDTO;
 import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
+import guro.spring.admin.dto.req.StockOrderReq;
 import guro.spring.admin.dto.resp.LoginSuccessResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Ingredient;
@@ -380,8 +381,7 @@ public class BranchService {
      * 14번
      * 지점의 발주 내역 조회
      * 
-     * @param branchId 조회할 지점의 ID (null 가능)
-     *                 - 지점 ID가 null인 경우 본사 기준으로 전체 지점의 발주 내역을 조회
+     * @param branchId 조회할 지점의 ID
      * @param pageable 페이지네이션 정보를 담은 객체
      * @return 지점의 발주 내역
      */
@@ -391,6 +391,18 @@ public class BranchService {
     }
 
     /**
+     * 14번(본사)
+     * 전체 지점의 발주 내역 조회
+     *
+     * @param pageable 페이지네이션 정보를 담은 객체
+     * @return 전체 지점의 발주 내역
+     */
+    public Page<StockOrderRepoDTO.StockOrders> getStockOrdersAll(Pageable pageable) {
+        return stockOrderService.getStockOrders(null, pageable);
+    }
+
+    /**
+     * 42번
      * 특정 지점에서 발주 요청 (지점만 가능)
      * 
      * @param branchId     발주 요청을 하는 지점의 ID
@@ -399,10 +411,10 @@ public class BranchService {
      * @throws CustomException 지점 ID 또는 재료 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND
      *                         또는 ErrorEnum.INGREDIENT_NOT_FOUND와 함께 발생
      */
-    public void requestStockOrder(long branchId, long ingredientId, int quantity) {
+    public void requestStockOrder(long branchId, StockOrderReq req) {
         Branch branch = findBranchIdOrException(branchId);
-        Ingredient ingredient = ingredientService.findIngredientIdOrException(ingredientId);
-        stockOrderService.requestStockOrder(branch, ingredient, quantity);
+        Ingredient ingredient = ingredientService.findIngredientIdOrException(req.ingredientId());
+        stockOrderService.requestStockOrder(branch, ingredient, req.quantity());
     }
 
     /**
