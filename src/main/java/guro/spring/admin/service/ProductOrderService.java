@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.BestsellerStats;
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.QuarterlyIngredientUsageStats;
@@ -21,6 +22,7 @@ import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.ProductOrderRepo;
 import lombok.RequiredArgsConstructor;
 
+@Service
 @RequiredArgsConstructor
 public class ProductOrderService {
     private final ProductOrderRepo productOrderRepo;

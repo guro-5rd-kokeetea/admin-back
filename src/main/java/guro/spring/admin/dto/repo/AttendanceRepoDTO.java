@@ -9,10 +9,10 @@ import java.time.LocalDateTime;
 
 public class AttendanceRepoDTO {
     public static record DayAttendanceStats(
-        Integer day,
-        AttendanceStatus status,
-        Long count
-    ) {}
+            Integer day,
+            AttendanceStatus status,
+            Long count) {
+    }
 
     @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
     public static record AttendanceResp(
@@ -20,5 +20,13 @@ public class AttendanceRepoDTO {
             LocalDateTime checkInTime, // 출근 시간
             LocalDateTime checkOutTime, // 퇴근 시간
             AttendanceStatus status // 근태
-    ) {}
+    ) {
+        public AttendanceResp(LocalDate date, LocalDateTime checkInTime, LocalDateTime checkOutTime,
+                AttendanceStatus status) {
+            this.date = date;
+            this.checkInTime = checkInTime;
+            this.checkOutTime = checkOutTime;
+            this.status = status;
+        }
+    }
 }

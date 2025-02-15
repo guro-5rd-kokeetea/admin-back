@@ -15,17 +15,17 @@ import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.ProductOrder;
 
 public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
-    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.orderDate = :date AND p.branch = :branch")
+    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.date = :date AND p.branch = :branch")
     public long getBranchSalesFromDate(@Param("date") LocalDate date, @Param("branch") Branch branch);
 
-    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.orderDate = :date")
+    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.date = :date")
     public long getSalesFromDate(@Param("date") LocalDate date);
 
-    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.branch = :branch AND p.orderDate BETWEEN :startDate AND :endDate")
+    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.branch = :branch AND p.date BETWEEN :startDate AND :endDate")
     public long getBranchSalesBetweenDates(@Param("branch") Branch branch, @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate);
 
-    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.orderDate BETWEEN :startDate AND :endDate")
+    @Query("SELECT SUM(p.billedAmount) FROM ProductOrder p WHERE p.date BETWEEN :startDate AND :endDate")
     public long getSalesBetweenDates(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 
     public Page<ProductOrder> findAllByBranch(Branch branch, Pageable pageable);
@@ -165,7 +165,7 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
                     WHEN EXTRACT(MONTH FROM po.date) BETWEEN 7 AND 9 THEN 'Q3'
                     WHEN EXTRACT(MONTH FROM po.date) BETWEEN 10 AND 12 THEN 'Q4'
                 END,
-                SUM(pod.quantity * r.amount)
+                SUM(pod.quantity * r.quantity)
             )
             FROM ProductOrder po
             JOIN po.pods pod

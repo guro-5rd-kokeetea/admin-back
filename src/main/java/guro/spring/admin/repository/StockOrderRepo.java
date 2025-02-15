@@ -17,7 +17,7 @@ public interface StockOrderRepo extends JpaRepository<StockOrder, Long> {
      * 특정 지점의 발주 내역 조회 (페이지네이션 적용)
      */
     @Query("""
-        SELECT new guro.spring.admin.dto.repo.StockOrderRepoDTO$StockOrderStats(
+        SELECT new guro.spring.admin.dto.repo.StockOrderRepoDTO$StockOrders(
             so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus, NULL
         )
         FROM StockOrder so
@@ -29,7 +29,7 @@ public interface StockOrderRepo extends JpaRepository<StockOrder, Long> {
      * 전체 지점의 발주 내역 조회 (페이지네이션 적용) 본사 전용
      */
     @Query("""
-        SELECT new guro.spring.admin.dto.repo.StockOrderRepoDTO$StockOrderStats(
+        SELECT new guro.spring.admin.dto.repo.StockOrderRepoDTO$StockOrders(
             so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus, so.branch.name
         )
         FROM StockOrder so

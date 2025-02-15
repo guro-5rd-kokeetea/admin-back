@@ -25,6 +25,7 @@ import java.util.*;
 public class AttendanceService {
     private final AttendanceRepo attendanceRepo;
     private final EmployeeService employeeService;
+    private final SalaryService salaryService;
 
     /**
      * 25번
@@ -276,7 +277,7 @@ public class AttendanceService {
         for (AttendanceUpdateReq.AttendanceRecord item : attendanceUpdateReq.attendances()) {
             Employee employee = employeeService.getByCardUuid(item.cardUuid());
             recordEmployeeAttendance(employee, item.checkInTime(), item.checkOutTime());
-            employeeService.deductSalaryForAbsence(employee);
+            salaryService.deductSalaryForAbsence(employee);
         }
     }
 }
