@@ -1,6 +1,7 @@
 package guro.spring.admin.service;
 
 import guro.spring.admin.dto.repo.AttendanceRepoDTO;
+import guro.spring.admin.dto.req.AttendanceUpdateReq;
 import guro.spring.admin.dto.resp.DayAttendanceStatsResp;
 import guro.spring.admin.entity.Attendance;
 import guro.spring.admin.entity.Employee;
@@ -158,7 +159,7 @@ public class AttendanceService {
      * 새로운 근태 추적 기간이 시작될 때 사용하도록 설계되었습니다.
      */
     @Transactional
-    public void initAttendanceForAllEmployees() {
+    private void initAttendanceForAllEmployees() {
         List<Employee> employees = employeeService.getAll();
         for (Employee employee : employees) {
             initAttendanceRecord(employee);
@@ -187,7 +188,7 @@ public class AttendanceService {
      * @throws CustomException 근태 기록을 찾을 수 없는 경우 발생
      */
     @Transactional
-    public void recordEmployeeAttendance(Employee employee, LocalDateTime checkInTime, LocalDateTime checkOutTime) {
+    private void recordEmployeeAttendance(Employee employee, LocalDateTime checkInTime, LocalDateTime checkOutTime) {
         LocalDateTime originalCheckInTime = employee.getPosition().getCheckInTime();
         LocalDateTime originalCheckOutTime = employee.getPosition().getCheckOutTime();
 
@@ -252,5 +253,32 @@ public class AttendanceService {
     public Attendance getRecentAttendance(Employee employee) {
         return attendanceRepo.findTopByEmployeeOrderById(employee)
                 .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
+    }
+
+    /**
+     * 모든 직원의 근태 기록을 초기화하고, 주어진 출근 및 퇴근 시간 업데이트 요청을 처리합니다.
+     * 
+     * @param attendanceUpdateReq 출근 및 퇴근 시간 업데이트 요청 객체
+     */
+    @Transactional
+    public void processAttendanceUpdates(AttendanceUpdateReq attendanceUpdateReq) {
+        initAttendanceForAllEmployees();
+        // 출근/퇴근 업데이트
+        updateAttendanceRecords(attendanceUpdateReq);
+    }
+
+    /**
+     * 주어진 출근 및 퇴근 시간 업데이트 요청을 처리합니다.
+     * 각 직원의 출근 및 퇴근 시간을 기록하고, 결근 시 급여를 차감합니다.
+     *
+     * @param attendanceUpdateReq 출근 및 퇴근 시간 업데이트 요청 객체
+     */
+    @Transactional
+    private void updateAttendanceRecords(AttendanceUpdateReq attendanceUpdateReq) {
+        for (AttendanceUpdateReq.AttendanceRecord item : attendanceUpdateReq.attendances()) {
+            Employee employee = employeeService.getByCardUuid(item.cardUuid());
+            recordEmployeeAttendance(employee, item.checkInTime(), item.checkOutTime());
+            employeeService.deductSalaryForAbsence(employee);
+        }
     }
 }

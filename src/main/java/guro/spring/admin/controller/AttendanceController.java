@@ -10,7 +10,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -72,32 +71,17 @@ public class AttendanceController {
     }
 
     /**
-     * 모든 직원의 근태 기록을 업데이트합니다.
-     * 
-     * 이 메서드는 다음 작업을 수행합니다:
-     * 1. 모든 직원의 근태 기록을 초기화합니다.
-     * 2. 제공된 근태 기록을 기반으로 각 직원의 출근 및 퇴근 시간을 업데이트합니다.
-     * 3. 결근으로 표시된 직원의 급여를 차감합니다.
+     * 출근 및 퇴근 시간 업데이트 요청을 처리합니다.
+     * 모든 직원의 근태 기록을 초기화한 후, 요청된 출근 및 퇴근 시간을 기록하고,
+     * 결근 시 급여를 차감합니다.
      *
-     * @param attendanceUpdateReq 업데이트할 근태 기록을 포함하는 요청 본문
-     * @return 작업이 성공하면 HTTP 상태 200 OK를 포함한 ResponseEntity
+     * @param attendanceUpdateReq 출근 및 퇴근 시간 업데이트 요청 객체
+     * @return ResponseEntity 응답 엔티티
      */
     @PostMapping
-    @Transactional
     public ResponseEntity<?> updateAttendanceRecords(
             @RequestBody @Valid AttendanceUpdateReq attendanceUpdateReq) {
-        // 모든 직원의 근태 초기화
-        attendanceService.initAttendanceForAllEmployees();
-
-        // 출근/퇴근 업데이트
-        for(AttendanceUpdateReq.AttendanceRecord item : attendanceUpdateReq.attendances()) {
-            Employee employee = employeeService.getByCardUuid(item.cardUuid());
-            // 출근/퇴근 기록
-            attendanceService.recordEmployeeAttendance(employee, item.checkInTime(), item.checkOutTime());
-            // 결근 시 급여 차감
-            employeeService.deductSalaryForAbsence(employee);
-        }
-
+        attendanceService.processAttendanceUpdates(attendanceUpdateReq);
         return ResponseEntity.ok().build();
     }
 }
