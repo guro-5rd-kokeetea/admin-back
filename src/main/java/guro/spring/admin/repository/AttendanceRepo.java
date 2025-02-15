@@ -20,9 +20,15 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
     /**
      * 특정 직원의 근태 내역 조회 (페이지네이션 적용)
      */
+
+    /*
+     * CAST(a.checkInTime AS LocalDate)
+     * - a.checkInTime을 LocalDate로 캐스팅하여 LocalDate 타입으로 반환
+     * - 만약 FUNCTION('DATE', a.checkInTime)을 사용하면 LocalDate 타입이 아닌 Date 타입으로 반환됨
+     */
     @Query(value = """
             SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$AttendanceResp(
-                CAST(a.checkInTime AS LocalDate),
+                CAST(a.checkInTime AS LocalDate), 
                 a.checkInTime,
                 a.checkOutTime,
                 a.status

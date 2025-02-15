@@ -244,18 +244,6 @@ public class AttendanceService {
     }
 
     /**
-     * 주어진 직원의 가장 최근 근태 기록을 조회합니다.
-     *
-     * @param employee 최근 근태 기록을 조회할 직원
-     * @return 지정된 직원의 가장 최근 근태 기록
-     * @throws CustomException 주어진 직원에 대한 근태 기록을 찾을 수 없는 경우 발생
-     */
-    public Attendance getRecentAttendance(Employee employee) {
-        return attendanceRepo.findTopByEmployeeOrderById(employee)
-                .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
-    }
-
-    /**
      * 모든 직원의 근태 기록을 초기화하고, 주어진 출근 및 퇴근 시간 업데이트 요청을 처리합니다.
      * 
      * @param attendanceUpdateReq 출근 및 퇴근 시간 업데이트 요청 객체

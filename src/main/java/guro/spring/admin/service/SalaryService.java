@@ -26,6 +26,10 @@ public class SalaryService {
      *
      * @param employee 급여를 차감할 직원
      */
+    /*
+     * 원래는 EmployeeService를 주입받아서 Service단의 메서드를 재사용했었는데
+     * 순환 참조를 방지하기 위해 EmployeeService를 주입받지 않고 EmployeeRepo를 주입받아 직접 사용하도록 변경했습니다.
+     */
     @Transactional
     public void deductSalaryForAbsence(Employee employee) {
         Attendance attendance = attendanceRepo.findTopByEmployeeOrderById(employee)
