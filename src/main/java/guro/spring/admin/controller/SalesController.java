@@ -45,7 +45,7 @@ public class SalesController {
      */
     @GetMapping("/growth/trend/7-day")
     public ResponseEntity<List<Double>> getSalesGrowthTrend7Days(@ModelAttribute @Valid BranchIdReq request) {
-        List<Double> growthTrend = branchService.getSalesGrowthTrend7Days(request.branchId(), LocalDate.now());
+        List<Double> growthTrend = branchService.getSalesGrowthTrend7Days(request.branchId());
         return ResponseEntity.ok(growthTrend);
     }
 
@@ -57,7 +57,7 @@ public class SalesController {
      */
     @GetMapping("/today")
     public ResponseEntity<?> getTodaySales(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getTodaysTotalSales(request.branchId(), LocalDate.now()));
+        return ResponseEntity.ok(branchService.getTodaysTotalSales(request.branchId()));
     }
 
     /**
@@ -67,7 +67,7 @@ public class SalesController {
      */
     @GetMapping("/today")
     public ResponseEntity<?> getTodaySales() {
-        return ResponseEntity.ok(productOrderService.getDayTotalSales(LocalDate.now()));
+        return ResponseEntity.ok(productOrderService.getDayTotalSales());
     }
 
     /**
@@ -78,7 +78,7 @@ public class SalesController {
      */
     @GetMapping("/this-week")
     public ResponseEntity<?> getThisWeekSales(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getWeekTotalSales(request.branchId(), LocalDate.now()));
+        return ResponseEntity.ok(branchService.getWeekTotalSales(request.branchId()));
     }
 
     /**
@@ -99,7 +99,7 @@ public class SalesController {
      */
     @GetMapping("/this-month")
     public ResponseEntity<?> getThisMonthSales(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getMonthTotalSales(request.branchId(), LocalDate.now()));
+        return ResponseEntity.ok(branchService.getMonthTotalSales(request.branchId()));
     }
 
     /**
@@ -120,7 +120,7 @@ public class SalesController {
      */
     @GetMapping("/growth/this-month")
     public ResponseEntity<?> getThisMonthSalesGrowth(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getMonthSalesIncreasePercentage(request.branchId(), LocalDate.now()));
+        return ResponseEntity.ok(branchService.getMonthSalesIncreasePercentage(request.branchId()));
     }
 
     /**
@@ -130,7 +130,7 @@ public class SalesController {
      */
     @GetMapping("/growth/this-month")
     public ResponseEntity<?> getThisMonthSalesGrowth() {
-        return ResponseEntity.ok(productOrderService.getMonthSalesIncreaseRate(LocalDate.now()));
+        return ResponseEntity.ok(productOrderService.getMonthSalesIncreaseRate());
     }
 
     /**
@@ -141,7 +141,7 @@ public class SalesController {
      */
     @GetMapping("/trend/12-month")
     public ResponseEntity<?> getSalesTrend12Months(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getSalesForLast12Months(request.branchId(), LocalDate.now()));
+        return ResponseEntity.ok(branchService.getSalesForLast12Months(request.branchId()));
     }
 
     /**
@@ -151,7 +151,7 @@ public class SalesController {
      */
     @GetMapping("/trend/12-month")
     public ResponseEntity<?> getSalesTrend12Months() {
-        return ResponseEntity.ok(productOrderService.getMonthlySales(LocalDate.now()));
+        return ResponseEntity.ok(productOrderService.getMonthlySales());
     }
 
     /**
@@ -162,7 +162,7 @@ public class SalesController {
      */
     @GetMapping("/trend/5-week")
     public ResponseEntity<?> getSalesTrend5Weeks(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getSalesForLast5Weeks(request.branchId(), LocalDate.now()));
+        return ResponseEntity.ok(branchService.getSalesForLast5Weeks(request.branchId()));
     }
 
     /**
@@ -172,7 +172,7 @@ public class SalesController {
      */
     @GetMapping("/trend/5-week")
     public ResponseEntity<?> getSalesTrend5Weeks() {
-        return ResponseEntity.ok(productOrderService.getWeeklySales(LocalDate.now()));
+        return ResponseEntity.ok(productOrderService.getWeeklySales());
     }
 
     /**
@@ -183,7 +183,7 @@ public class SalesController {
      */
     @GetMapping("/monthly")
     public ResponseEntity<?> getMonthlySales(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getSalesForThisYear(request.branchId(), LocalDate.now()));
+        return ResponseEntity.ok(branchService.getSalesForThisYear(request.branchId()));
     }
 
     /**
@@ -193,7 +193,7 @@ public class SalesController {
      */
     @GetMapping("/monthly")
     public ResponseEntity<?> getMonthlySales() {
-        return ResponseEntity.ok(productOrderService.getYearlySales(LocalDate.now()));
+        return ResponseEntity.ok(productOrderService.getYearlySales());
     }
 
     /**
@@ -204,6 +204,6 @@ public class SalesController {
      */
     @GetMapping("/growth/trend/12-month")
     public ResponseEntity<?> getSalesGrowthTrend12Months(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getSalesGrowthRateForLast12Months(request.branchId(), LocalDate.now()));
+        return ResponseEntity.ok(branchService.getSalesGrowthRateForLast12Months(request.branchId()));
     }
 }
