@@ -59,7 +59,8 @@ public class ProductOrderService {
      * @param date 매출을 계산할 날짜
      * @return 지정된 날짜의 총 매출액을 long 값으로 반환
      */
-    public long getDayTotalSales(LocalDate date) {
+    public long getDayTotalSales() {
+        LocalDate date = LocalDate.now();
         return productOrderRepo.getSalesFromDate(date);
     }
 
@@ -79,12 +80,12 @@ public class ProductOrderService {
      * 주어진 날짜가 속한 주의 총 매출액을 계산합니다.
      * 주간 범위는 일요일부터 토요일까지입니다.
      *
-     * @param today 주간 날짜 범위를 계산하기 위한 기준 날짜
+     * @param date 주간 날짜 범위를 계산하기 위한 기준 날짜
      * @return 주어진 날짜가 속한 주의 총 매출액
      */
-    public long getWeekTotalSales(LocalDate today) {
+    public long getWeekTotalSales(LocalDate date) {
         // 이번주의 시작 날짜 (일요일)
-        LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue());
+        LocalDate startDate = date.minusDays(date.getDayOfWeek().getValue());
         // 이번주의 끝 날짜 (토요일)
         LocalDate endDate = startDate.plusDays(6);
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
@@ -93,14 +94,14 @@ public class ProductOrderService {
     /**
      * 해당 달의 총 매출액을 계산합니다.
      * 
-     * @param today 매출 계산을 위한 기준 날짜
+     * @param date 매출 계산을 위한 기준 날짜
      * @return 지정된 달의 총 매출액을 long 값으로 반환
      */
-    public long getMonthTotalSales(LocalDate today) {
+    public long getMonthTotalSales(LocalDate date) {
         // 이번달의 시작 날짜
-        LocalDate startDate = today.withDayOfMonth(1);
+        LocalDate startDate = date.withDayOfMonth(1);
         // 이번달의 마지막 날짜
-        LocalDate endDate = today.withDayOfMonth(today.lengthOfMonth());
+        LocalDate endDate = date.withDayOfMonth(date.lengthOfMonth());
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
     }
 
@@ -108,11 +109,11 @@ public class ProductOrderService {
      * 현재 달과 이전 달의 매출을 비교하여 매출 증가율을 계산합니다.
      * 이전 달의 매출이 0원인 경우 증가율을 0%로 반환합니다.
      *
-     * @param today 기준이 되는 현재 날짜
      * @return 매출 증가율(%). 양수는 증가, 음수는 감소를 나타냅니다.
      *         예) 10.5는 10.5% 증가, -5.0은 5% 감소를 의미
      */
-    public double getMonthSalesIncreaseRate(LocalDate today) {
+    public double getMonthSalesIncreaseRate() {
+        LocalDate today = LocalDate.now();
         // 이번달 매출
         long thisMonthSales = getMonthTotalSales(today);
         // 저번달 매출
@@ -128,11 +129,11 @@ public class ProductOrderService {
     /**
      * 주어진 날짜로부터 최근 12개월 동안의 월별 매출 데이터를 조회합니다.
      *
-     * @param today 최근 12개월을 계산하기 위한 기준 날짜
      * @return 지난 12개월 동안의 월별 매출 총액을 담은 리스트입니다.
      *         가장 최근 달부터 과거 순으로 정렬되어 있습니다. (인덱스 0 = 현재 달, 인덱스 11 = 12개월 전)
      */
-    public List<Long> getMonthlySales(LocalDate today) {
+    public List<Long> getMonthlySales() {
+        LocalDate today = LocalDate.now();
         List<Long> monthlySales = new ArrayList<>();
         // 최근 12개월 간의 매출을 리스트에 추가
         for (int i = 0; i < 12; i++) {
@@ -147,11 +148,11 @@ public class ProductOrderService {
      * 9번(본사)
      * 주어진 날짜로부터 최근 5주 동안의 주별 매출 데이터를 조회합니다.
      *
-     * @param today 최근 5주를 계산하기 위한 기준 날짜
      * @return 지난 5주 동안의 주별 매출 총액을 담은 리스트입니다.
      *         가장 최근 주부터 과거 순으로 정렬되어 있습니다. (인덱스 0 = 현재 주, 인덱스 4 = 5주 전)
      */
-    public List<Long> getWeeklySales(LocalDate today) {
+    public List<Long> getWeeklySales() {
+        LocalDate today = LocalDate.now();
         List<Long> weeklySales = new ArrayList<>();
         // 최근 5주 간의 매출을 리스트에 추가
         for (int i = 0; i < 5; i++) {
@@ -166,11 +167,11 @@ public class ProductOrderService {
      * 10번(본사)
      * 현재 연도의 1월부터 12월까지의 월별 매출액을 조회합니다.
      *
-     * @param today 현재 연도를 가져오기 위한 기준 날짜
      * @return 1월부터 12월까지 순서대로 정렬된 월별 매출액 리스트.
      *         리스트의 인덱스는 (월-1)을 의미합니다. (예: 인덱스 0 = 1월 매출)
      */
-    public List<Long> getYearlySales(LocalDate today) {
+    public List<Long> getYearlySales() {
+        LocalDate today = LocalDate.now();
         List<Long> yearlySales = new ArrayList<>();
         for (int i = 1; i <= 12; i++) {
             LocalDate date = LocalDate.of(today.getYear(), i, 1);

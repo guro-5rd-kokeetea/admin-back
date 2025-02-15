@@ -41,6 +41,7 @@ public enum ErrorEnum {
     INGREDIENT_NOT_FOUND(404, "INGREDIENT_NOT_FOUND", "재료를 찾을 수 없습니다."),
     ORDER_NOT_FOUND(404, "ORDER_NOT_FOUND", "주문을 찾을 수 없습니다."),
     ATTENDANCE_NOT_FOUND(404, "ATTENDANCE_NOT_FOUND", "근태를 찾을 수 없습니다."),
+    INVALID_BRANCH_ID(400, "INVALID_BRANCH_ID", "유효하지 않은 지점입니다."),
     ;
 
     public final int code;

@@ -84,11 +84,11 @@ public class BranchService {
      * 특정 지점의 특정 날짜 총 매출액을 조회합니다.
      *
      * @param branchId 조회할 지점의 ID
-     * @param date     조회할 날짜
      * @return 해당 날짜의 총 매출액
      * @throws CustomException 지점 ID가 존재하지 않는 경우 발생
      */
-    public long getTodaysTotalSales(long branchId, LocalDate date) {
+    public long getTodaysTotalSales(long branchId) {
+        LocalDate date = LocalDate.now();
         Branch branch = findBranchIdOrException(branchId);
         long totalSales = productOrderService.getDayTotalSalesFromBranch(branch, date);
         return totalSales;
@@ -104,7 +104,8 @@ public class BranchService {
      * @return 해당 지점의 주간 총 매출액
      * @throws CustomException 지점 ID가 유효하지 않은 경우 발생
      */
-    public long getWeekTotalSales(long branchId, LocalDate today) {
+    public long getWeekTotalSales(long branchId) {
+        LocalDate today = LocalDate.now();
         // 이번주의 시작 날짜 (일요일)
         LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue());
         // 이번주의 끝 날짜 (토요일)
@@ -123,7 +124,8 @@ public class BranchService {
      * @return 해당 월의 총 매출액
      * @throws CustomException 지점 ID가 존재하지 않는 경우
      */
-    public long getMonthTotalSales(long branchId, LocalDate today) {
+    public long getMonthTotalSales(long branchId) {
+        LocalDate today = LocalDate.now();
         Branch branch = findBranchIdOrException(branchId);
         List<LocalDate> dates = utils.getCurrentMonthDates(today);
         LocalDate startDate = dates.get(0);
@@ -137,11 +139,11 @@ public class BranchService {
      * 지점의 전월 대비 매출 증가율을 계산합니다.
      *
      * @param branchId 매출 증가율을 계산할 지점의 ID
-     * @param today    기준 날짜
      * @return 전월 대비 매출 증가율(백분율)
      * @throws CustomException 지점을 찾을 수 없는 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께 발생
      */
-    public double getMonthSalesIncreasePercentage(long branchId, LocalDate today) {
+    public double getMonthSalesIncreasePercentage(long branchId) {
+        LocalDate today = LocalDate.now();
         Branch branch = findBranchIdOrException(branchId);
         return calculateMonthSalesIncreaseRate(branch, today);
     }
@@ -182,12 +184,12 @@ public class BranchService {
      * 특정 지점의 최근 12개월 동안의 월별 매출 총액을 조회합니다.
      * 
      * @param branchId 조회할 지점의 ID
-     * @param today    12개월 기간을 계산하기 위한 기준 날짜
      * @return 최근 달부터 12개월 전까지의 매출 총액 리스트
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 발생
      */
-    public List<Long> getSalesForLast12Months(long branchId, LocalDate today) {
+    public List<Long> getSalesForLast12Months(long branchId) {
         Branch branch = findBranchIdOrException(branchId);
+        LocalDate today = LocalDate.now();
         List<Long> salesList = new ArrayList<>();
         // 최근 12개월 동안의 매출을 조회
         for (int i = 0; i < 12; i++) {
@@ -216,12 +218,12 @@ public class BranchService {
      * 현재 주를 포함하여 이전 4주의 매출액을 리스트로 반환합니다.
      * 
      * @param branchId 매출을 조회할 지점의 ID
-     * @param today    5주 기간을 계산하기 위한 기준 날짜
      * @return 최근 주부터 5주 전까지의 주별 매출액 리스트
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
      *                         발생
      */
-    public List<Long> getSalesForLast5Weeks(long branchId, LocalDate today) {
+    public List<Long> getSalesForLast5Weeks(long branchId) {
+        LocalDate today = LocalDate.now();
         Branch branch = findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
@@ -239,13 +241,13 @@ public class BranchService {
      * 현재 연도의 1월부터 12월까지 각 월별 매출액을 조회합니다.
      * 
      * @param branchId 매출을 조회할 지점의 ID
-     * @param today    현재 연도를 가져오기 위한 기준 날짜
      * @return 1월부터 12월까지 순서대로 정렬된 월별 매출액 리스트.
      *         리스트의 인덱스는 (월-1)을 의미합니다. (예: 인덱스 0 = 1월 매출)
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
      *                         발생
      */
-    public List<Long> getSalesForThisYear(long branchId, LocalDate today) {
+    public List<Long> getSalesForThisYear(long branchId) {
+        LocalDate today = LocalDate.now();
         Branch branch = findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
         for (int i = 1; i <= 12; i++) {
@@ -335,15 +337,15 @@ public class BranchService {
      * 특정 지점의 최근 12개월 동안의 월별 매출 증가율을 조회합니다.
      * 각 월의 매출 증가율은 전월 대비 증감률을 계산한 값입니다.
      *
-     * @param branchId 매출 증가율을 조회할 지점의 ID
-     * @param today    12개월 기간을 계산하기 위한 기준 날짜
+     * @param branchId 매출 증가율을 조회할 지점의 ID=
      * @return 최근 달부터 12개월 전까지의 매출 증가율 리스트 (단위: %)
      *         리스트의 첫 번째 요소가 가장 최근 월의 증가율이며,
      *         마지막 요소가 12개월 전의 증가율입니다.
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
      *                         발생
      */
-    public List<Double> getSalesGrowthRateForLast12Months(long branchId, LocalDate today) {
+    public List<Double> getSalesGrowthRateForLast12Months(long branchId) {
+        LocalDate today = LocalDate.now();
         Branch branch = findBranchIdOrException(branchId);
         List<Double> growthRateList = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
@@ -495,7 +497,8 @@ public class BranchService {
      * @return 최근 7일간의 일별 매출 성장률을 담은 List (과거부터 현재 순으로 정렬)
      *         각 요소는 해당 일자의 전년 대비 매출 성장률을 백분율로 나타낸 Double 값
      */
-    public List<Double> getSalesGrowthTrend7Days(long branchId, LocalDate today) {
+    public List<Double> getSalesGrowthTrend7Days(long branchId) {
+        LocalDate today = LocalDate.now();
         Branch branch = findBranchIdOrException(branchId);
         List<Double> growthRateList = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
