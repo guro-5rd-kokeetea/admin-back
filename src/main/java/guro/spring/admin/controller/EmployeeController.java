@@ -44,7 +44,7 @@ public class EmployeeController {
      * 22. 직원 수정
      * PATCH/api/employees/{employeeId}
      * @param employeeId 직원 ID
-     * @RequestBody EmployeeUpdateReq 직원 수정 요청
+     * @param req 직원 수정 요청 객체
      * {
      *     position: 직원 직책
      *     name: 직원 이름
@@ -73,7 +73,7 @@ public class EmployeeController {
      * 24. 직원 등록
      * POST/api/employees?{param}
      * @param branchId 지점 ID
-     * @RequestBody EmployeeRegisterReq 직원 등록 요청
+     * @param req 직원 등록 요청 객체
      * {
      *     position: 직원 직책
      *     name: 직원 이름

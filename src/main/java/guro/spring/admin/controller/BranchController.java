@@ -91,7 +91,7 @@ public class BranchController {
      * }
      */
     @PostMapping
-    public ResponseEntity<?> registerBranch(@RequestBody BranchRegisterReq req) {
+    public ResponseEntity<?> registerBranch(@RequestBody @Valid BranchRegisterReq req) {
         branchService.registerBranch(req);
         return ResponseEntity.ok().build();
     }

@@ -54,7 +54,7 @@ public class OrderController {
      * 29번
      * 쿠폰 사용 유무에 따른 매출 비율을 조회합니다.
      *
-     * @param branchId 지점 ID
+     * @param req 지점 ID를 포함하는 요청 객체
      * @return 쿠폰 사용/미사용 매출 비율을 담은 ResponseEntity (HTTP 상태 코드 200 OK)
      */
     @GetMapping("/coupon/uses-ratio")
@@ -86,7 +86,7 @@ public class OrderController {
     /**
      * 11. 주문 내역(지점)
      * GET/api/orders?{param}
-     * @param branchId 지점 ID
+     * @param req 지점 ID를 포함하는 요청 객체
      * @param startDate 시작 날짜
      * @param endDate 끝 날짜
      * @return orders 헤딩 지점의 주문 내역
@@ -102,6 +102,7 @@ public class OrderController {
      *  total_page: 총 페이지 수
      * }
      */
+    @GetMapping
     public ResponseEntity<?> getOrdersByBranchId(
             @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable,
             @ModelAttribute @Valid BranchIdReq req,
@@ -112,7 +113,7 @@ public class OrderController {
 
     /**
      * 11. 주문 내역(본사)
-     * GET/api/orders?{param}
+     * GET/api/orders/all?{param}
      * @param startDate 시작 날짜
      * @param endDate 끝 날짜
      * @param branchName 검색할 지점 이름
@@ -129,6 +130,7 @@ public class OrderController {
      *      total_page: 총 페이지 수
      * }
      */
+    @GetMapping("/all")
     public ResponseEntity<?> getOrdersByBranchName(
             @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable,
             @RequestParam LocalDate startDate,

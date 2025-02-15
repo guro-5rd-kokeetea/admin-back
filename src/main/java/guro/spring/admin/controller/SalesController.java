@@ -29,7 +29,6 @@ public class SalesController {
      *
      * @param request 지점 ID를 포함한 요청 객체 (BranchReq)
      * @return ResponseEntity<List<Long>> 최근 7일간의 일별 매출액 리스트를 포함한 ResponseEntity
-     * @throws CustomException 지점 ID가 유효하지 않거나 데이터 조회 중 오류가 발생한 경우
      */
     @GetMapping("/trend/7-day")
     public ResponseEntity<List<Long>> getSalesTrend7Days(@ModelAttribute @Valid BranchIdReq request) {
@@ -40,7 +39,7 @@ public class SalesController {
     /**
      * 40. 최근 7일 매출 성장률
      * GET/api/sales/growth/trend/7-day?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 최근 7일 매출 성장률 리스트
      */
     @GetMapping("/growth/trend/7-day")
@@ -52,7 +51,7 @@ public class SalesController {
     /**
      * 1. 오늘 총 매출액(지점)
      * GET/api/sales/today?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 헤당 지점의 오늘 총 매출액
      */
     @GetMapping("/today")
@@ -62,10 +61,10 @@ public class SalesController {
 
     /**
      * 1. 오늘 총 매출액(본사)
-     * GET/api/sales/today
+     * GET/api/sales/today/all
      * @return 오늘 총 매출액
      */
-    @GetMapping("/today")
+    @GetMapping("/today/all")
     public ResponseEntity<?> getTodaySales() {
         return ResponseEntity.ok(productOrderService.getDayTotalSales());
     }
@@ -73,7 +72,7 @@ public class SalesController {
     /**
      * 2. 이번 주 총 매출액(지점)
      * GET/api/sales/this-week?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 해당 지점의 이번 주 총 매출액
      */
     @GetMapping("/this-week")
@@ -83,10 +82,10 @@ public class SalesController {
 
     /**
      * 2. 이번 주 총 매출액(본사)
-     * GET/api/sales/this-week
+     * GET/api/sales/this-week/all
      * @return 이번 주 총 매출액
      */
-    @GetMapping("/this-week")
+    @GetMapping("/this-week/all")
     public ResponseEntity<?> getThisWeekSales() {
         return ResponseEntity.ok(productOrderService.getWeekTotalSales(LocalDate.now()));
     }
@@ -94,7 +93,7 @@ public class SalesController {
     /**
      * 3. 이번 달 총 매출액(지점)
      * GET/api/sales/this-month?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 해당 지점의 이번 달 총 매출액
      */
     @GetMapping("/this-month")
@@ -104,10 +103,10 @@ public class SalesController {
 
     /**
      * 3. 이번 달 총 매출액(본사)
-     * GET/api/sales/this-month
+     * GET/api/sales/this-month/all
      * @return 이번 달 총 매출액
      */
-    @GetMapping("/this-month")
+    @GetMapping("/this-month/all")
     public ResponseEntity<?> getThisMonthSales() {
         return ResponseEntity.ok(productOrderService.getMonthTotalSales(LocalDate.now()));
     }
@@ -115,7 +114,7 @@ public class SalesController {
     /**
      * 4. 이번 달 총 매출액 상승률(지점)
      * GET/api/sales/growth/this-month?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 해당 지점의 이번 달 총 매출액 상승률
      */
     @GetMapping("/growth/this-month")
@@ -125,10 +124,10 @@ public class SalesController {
 
     /**
      * 4. 이번 달 총 매출액 상승률(본사)
-     * GET/api/sales/growth/this-month
+     * GET/api/sales/growth/this-month/all
      * @return 이번 달 총 매출액 상승률
      */
-    @GetMapping("/growth/this-month")
+    @GetMapping("/growth/this-month/all")
     public ResponseEntity<?> getThisMonthSalesGrowth() {
         return ResponseEntity.ok(productOrderService.getMonthSalesIncreaseRate());
     }
@@ -136,7 +135,7 @@ public class SalesController {
     /**
      * 6. 최근 12달 매출 추이 그래프(지점)
      * GET/api/sales/trend/12-month?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 해당 지점의 최근 12달 매출 추이 그래프
      */
     @GetMapping("/trend/12-month")
@@ -146,10 +145,10 @@ public class SalesController {
 
     /**
      * 6. 최근 12달 매출 추이 그래프(본사)
-     * GET/api/sales/trend/12-month
+     * GET/api/sales/trend/12-month/all
      * @return 본사의 최근 12달 매출 추이 그래프
      */
-    @GetMapping("/trend/12-month")
+    @GetMapping("/trend/12-month/all")
     public ResponseEntity<?> getSalesTrend12Months() {
         return ResponseEntity.ok(productOrderService.getMonthlySales());
     }
@@ -157,7 +156,7 @@ public class SalesController {
     /**
      * 9. 최근 5주간의 매출 추이
      * GET/api/sales/trend/5-week?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 해당 지점의 최근 5주간의 매출 추이
      */
     @GetMapping("/trend/5-week")
@@ -167,10 +166,10 @@ public class SalesController {
 
     /**
      * 9. 최근 5주간의 매출 추이(본사)
-     * GET/api/sales/trend/5-week
+     * GET/api/sales/trend/5-week/all
      * @return 본사의 최근 5주간의 매출 추이
      */
-    @GetMapping("/trend/5-week")
+    @GetMapping("/trend/5-week/all")
     public ResponseEntity<?> getSalesTrend5Weeks() {
         return ResponseEntity.ok(productOrderService.getWeeklySales());
     }
@@ -178,7 +177,7 @@ public class SalesController {
     /**
      * 10. 금년 1~12월의 매출
      * GET/api/sales/monthly?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 해당 지점의 금년 1~12월의 매출
      */
     @GetMapping("/monthly")
@@ -188,10 +187,10 @@ public class SalesController {
 
     /**
      * 10. 금년 1~12월의 매출(본사)
-     * GET/api/sales/monthly
+     * GET/api/sales/monthly/all
      * @return 본사의 금년 1~12월의 매출
      */
-    @GetMapping("/monthly")
+    @GetMapping("/monthly/all")
     public ResponseEntity<?> getMonthlySales() {
         return ResponseEntity.ok(productOrderService.getYearlySales());
     }
@@ -199,7 +198,7 @@ public class SalesController {
     /**
      * 27. 최근 12달 매출 성장률
      * GET/api/sales/growth/trend/12-month?{param}
-     * @param branchId 지점 ID
+     * @param request 지점 ID를 포함하는 요청 객체
      * @return 최근 12달 매출 성장률 리스트
      */
     @GetMapping("/growth/trend/12-month")
