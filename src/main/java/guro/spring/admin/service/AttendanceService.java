@@ -187,7 +187,6 @@ public class AttendanceService {
      * @param checkOutTime 퇴근 시간
      * @throws CustomException 근태 기록을 찾을 수 없는 경우 발생
      */
-    @Transactional
     private void recordEmployeeAttendance(Employee employee, LocalDateTime checkInTime, LocalDateTime checkOutTime) {
         LocalDateTime originalCheckInTime = employee.getPosition().getCheckInTime();
         LocalDateTime originalCheckOutTime = employee.getPosition().getCheckOutTime();
@@ -273,7 +272,6 @@ public class AttendanceService {
      *
      * @param attendanceUpdateReq 출근 및 퇴근 시간 업데이트 요청 객체
      */
-    @Transactional
     private void updateAttendanceRecords(AttendanceUpdateReq attendanceUpdateReq) {
         for (AttendanceUpdateReq.AttendanceRecord item : attendanceUpdateReq.attendances()) {
             Employee employee = employeeService.getByCardUuid(item.cardUuid());
