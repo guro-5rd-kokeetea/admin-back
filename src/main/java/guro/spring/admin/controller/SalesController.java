@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import guro.spring.admin.dto.req.BranchIdReq;
 import guro.spring.admin.service.BranchService;
+import guro.spring.admin.service.BranchStatisticsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 public class SalesController {
     private final BranchService branchService;
     private final ProductOrderService productOrderService;
+    private final BranchStatisticsService bsService;
 
     /**
      * 37번
@@ -32,7 +34,7 @@ public class SalesController {
      */
     @GetMapping("/trend/7-day")
     public ResponseEntity<List<Long>> getSalesTrend7Days(@ModelAttribute @Valid BranchIdReq request) {
-        List<Long> salesTrend = branchService.getSalesTrend7Days(request.branchId());
+        List<Long> salesTrend = bsService.getSalesTrend7Days(request.branchId());
         return ResponseEntity.ok(salesTrend);
     }
 
@@ -56,7 +58,7 @@ public class SalesController {
      */
     @GetMapping("/today")
     public ResponseEntity<?> getTodaySales(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getTodaysTotalSales(request.branchId()));
+        return ResponseEntity.ok(bsService.getTodaysTotalSales(request.branchId()));
     }
 
     /**
@@ -77,7 +79,7 @@ public class SalesController {
      */
     @GetMapping("/this-week")
     public ResponseEntity<?> getThisWeekSales(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getWeekTotalSales(request.branchId()));
+        return ResponseEntity.ok(bsService.getWeekTotalSales(request.branchId()));
     }
 
     /**
@@ -98,7 +100,7 @@ public class SalesController {
      */
     @GetMapping("/this-month")
     public ResponseEntity<?> getThisMonthSales(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getMonthTotalSales(request.branchId()));
+        return ResponseEntity.ok(bsService.getMonthTotalSales(request.branchId()));
     }
 
     /**
@@ -119,7 +121,7 @@ public class SalesController {
      */
     @GetMapping("/growth/this-month")
     public ResponseEntity<?> getThisMonthSalesGrowth(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getMonthSalesIncreasePercentage(request.branchId()));
+        return ResponseEntity.ok(bsService.getMonthSalesIncreasePercentage(request.branchId()));
     }
 
     /**
@@ -140,7 +142,7 @@ public class SalesController {
      */
     @GetMapping("/trend/12-month")
     public ResponseEntity<?> getSalesTrend12Months(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getSalesForLast12Months(request.branchId()));
+        return ResponseEntity.ok(bsService.getSalesForLast12Months(request.branchId()));
     }
 
     /**
@@ -161,7 +163,7 @@ public class SalesController {
      */
     @GetMapping("/trend/5-week")
     public ResponseEntity<?> getSalesTrend5Weeks(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getSalesForLast5Weeks(request.branchId()));
+        return ResponseEntity.ok(bsService.getSalesForLast5Weeks(request.branchId()));
     }
 
     /**
@@ -182,7 +184,7 @@ public class SalesController {
      */
     @GetMapping("/monthly")
     public ResponseEntity<?> getMonthlySales(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getSalesForThisYear(request.branchId()));
+        return ResponseEntity.ok(bsService.getSalesForThisYear(request.branchId()));
     }
 
     /**
@@ -203,6 +205,6 @@ public class SalesController {
      */
     @GetMapping("/growth/trend/12-month")
     public ResponseEntity<?> getSalesGrowthTrend12Months(@ModelAttribute @Valid BranchIdReq request) {
-        return ResponseEntity.ok(branchService.getSalesGrowthRateForLast12Months(request.branchId()));
+        return ResponseEntity.ok(bsService.getSalesGrowthRateForLast12Months(request.branchId()));
     }
 }

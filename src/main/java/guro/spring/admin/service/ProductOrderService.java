@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import guro.spring.admin.Utils;
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.BestsellerStats;
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.QuarterlyIngredientUsageStats;
 import guro.spring.admin.dto.resp.OrderDetailResp;
@@ -26,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProductOrderService {
     private final ProductOrderRepo productOrderRepo;
+    private final Utils utils;
 
     public ProductOrder getByIdOrException(long orderId) {
         return productOrderRepo.findById(orderId).orElseThrow(() -> new CustomException(ErrorEnum.ORDER_NOT_FOUND));
@@ -361,6 +363,37 @@ public class ProductOrderService {
             return getOrdersFromBranch(pageable, branch);
         } else {
             return getOrdersFromBranchBetweenDates(pageable, branch, startDate, endDate);
+        }
+    }
+
+    /**
+     * 특정 지점의 전월 대비 당월 매출 증가율을 계산합니다.
+     *
+     * @param branch 매출 증가율을 계산할 지점 엔티티
+     * @param today  기준이 되는 현재 날짜
+     * @return 전월 대비 매출 증가율(백분율).
+     *         전월 매출이 0인 경우 또는 계산 중 ArithmeticException이 발생하는 경우 0을 반환
+     */
+    public double calculateMonthSalesIncreaseRate(Branch branch, LocalDate today) {
+        List<LocalDate> dates = utils.getCurrentMonthDates(today);
+        LocalDate curMonthStartDate = dates.get(0);
+        LocalDate curMonthEndDate = dates.get(1);
+
+        dates = utils.getPreviousMonthDates(today);
+        LocalDate prevMonthStartDate = dates.get(0);
+        LocalDate prevMonthEndDate = dates.get(1);
+        // 저번달 총 매출
+        long prevMonthSales = getDateBetweenTotalSalesFromBranch(branch, prevMonthStartDate,
+                prevMonthEndDate);
+        // 이번달 총 매출
+        long curMonthSales = getDateBetweenTotalSalesFromBranch(branch, curMonthStartDate,
+                curMonthEndDate);
+        // 매출 상승률
+        try {
+            double increasePercentage = (curMonthSales - prevMonthSales) * 100 / prevMonthSales;
+            return increasePercentage;
+        } catch (ArithmeticException e) {
+            return 0;
         }
     }
 }
