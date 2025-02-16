@@ -46,22 +46,7 @@ public class StockOrderService {
         stockOrderRepo.save(stockOrder);
     }
 
-    /**
-     * 15번
-     * 발주 승인 (본사만 가능)
-     */
-    @Transactional
-    public void approveStockOrder(Long id) {
-        StockOrder stockOrder = stockOrderRepo.findById(id)
-                .orElseThrow(() -> new CustomException(ErrorEnum.STOCK_ORDER_NOT_FOUND));
-
-        if (stockOrder.getStockOrderStatus() != StockOrderStatus.대기) { // 발주 상태가 대기일 때만 승인 가능
-            throw new CustomException(ErrorEnum.INVALID_STOCK_ORDER_STATUS);
-        }
-
-        stockOrder.updateStatus(StockOrderStatus.승인);
-        stockOrderRepo.save(stockOrder);
-    }
+    
 
     /**
      * 16번
@@ -77,6 +62,21 @@ public class StockOrderService {
         }
 
         stockOrder.updateStatus(StockOrderStatus.반려);
+        stockOrderRepo.save(stockOrder);
+    }
+
+
+    public StockOrder findById(Long id) {
+        return stockOrderRepo.findById(id)
+                .orElseThrow(() -> new CustomException(ErrorEnum.STOCK_ORDER_NOT_FOUND));
+    }
+
+    public void approveStockOrder(StockOrder stockOrder) {
+        if (stockOrder.getStockOrderStatus() != StockOrderStatus.대기) { // 발주 상태가 대기일 때만 승인 가능
+            throw new CustomException(ErrorEnum.INVALID_STOCK_ORDER_STATUS);
+        }
+
+        stockOrder.updateStatus(StockOrderStatus.승인);
         stockOrderRepo.save(stockOrder);
     }
 }

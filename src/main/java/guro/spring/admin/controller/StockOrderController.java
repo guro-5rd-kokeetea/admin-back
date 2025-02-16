@@ -2,6 +2,7 @@ package guro.spring.admin.controller;
 
 import guro.spring.admin.dto.req.StockOrderReq;
 import guro.spring.admin.service.OrderManagementService;
+import guro.spring.admin.service.StockOrderManagementService;
 import guro.spring.admin.service.StockOrderProcessingService;
 import guro.spring.admin.service.StockOrderService;
 import jakarta.validation.Valid;
@@ -20,6 +21,7 @@ public class StockOrderController {
     private final StockOrderService stockOrderService;
     private final OrderManagementService orderManagementService;
     private final StockOrderProcessingService sopService;
+    private final StockOrderManagementService somService;
 
     /**
      * 14. 발주 요청 내역(지점)
@@ -83,7 +85,7 @@ public class StockOrderController {
      */
     @PostMapping("/{stockOrderId}/accept")
     public ResponseEntity<?> acceptStockOrder(@PathVariable long stockOrderId) {
-        stockOrderService.approveStockOrder(stockOrderId);
+        somService.approveStockOrder(stockOrderId);
         return ResponseEntity.ok().build();
     }
 

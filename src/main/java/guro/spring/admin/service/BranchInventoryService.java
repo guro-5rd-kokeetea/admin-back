@@ -2,6 +2,9 @@ package guro.spring.admin.service;
 
 import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
 import guro.spring.admin.entity.Branch;
+import guro.spring.admin.entity.BranchInventory;
+import guro.spring.admin.entity.Ingredient;
+import guro.spring.admin.entity.StockOrder;
 import guro.spring.admin.repository.BranchInventoryRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,5 +27,33 @@ public class BranchInventoryService {
         return (branch != null)
                 ? branchInventoryRepo.findInventoryByBranch(branch)  // 특정 지점 재고 조회
                 : branchInventoryRepo.findAllBranchInventories();   // 전체 지점 재고 조회 (본사)
+    }
+
+    /**
+     * 지점 재고 업데이트 (발주 승인 시 실행)
+     */
+    public void updateBranchInventory(StockOrder stockOrder) {
+        // 발주 정보에서 지점 및 재료 가져오기
+        Branch branch = stockOrder.getBranch();
+        Ingredient ingredient = stockOrder.getIngredient();
+        int quantity = stockOrder.getQuantity();
+
+        // 기존 재고 확인
+        var existingInventory = branchInventoryRepo.findByBranchAndIngredient(branch, ingredient);
+
+        if (existingInventory.isPresent()) {
+            // 기존 재고가 있으면 수량 업데이트
+            BranchInventory inventory = existingInventory.get();
+            inventory.updateQuantity(inventory.getQuantity() + quantity);
+            branchInventoryRepo.save(inventory);
+        } else {
+            // 기존 재고가 없으면 새로운 재고 추가
+            BranchInventory newInventory = BranchInventory.builder()
+                    .branch(branch)
+                    .ingredient(ingredient)
+                    .quantity(quantity)
+                    .build();
+            branchInventoryRepo.save(newInventory);
+        }
     }
 }
