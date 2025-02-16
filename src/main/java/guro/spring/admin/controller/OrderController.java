@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import guro.spring.admin.dto.req.BranchIdReq;
 import guro.spring.admin.dto.resp.OrderDetailResp;
 import guro.spring.admin.exception.CustomException;
-import guro.spring.admin.service.BranchService;
+import guro.spring.admin.service.BranchStatisticsService;
 import guro.spring.admin.service.ProductOrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import java.time.LocalDate;
 @RestController
 public class OrderController {
     private final ProductOrderService productOrderService;
-    private final BranchService branchService;
+    private final BranchStatisticsService bsService;
 
     /**
      * 33번
@@ -59,7 +59,7 @@ public class OrderController {
      */
     @GetMapping("/coupon/uses-ratio")
     public ResponseEntity<?> getSalesRatioWithAndWithoutCoupon(@ModelAttribute @Valid BranchIdReq req) {
-        return ResponseEntity.ok(branchService.getSalesRatioWithAndWithoutCouponThisMonth(req.branchId()));
+        return ResponseEntity.ok(bsService.getSalesRatioWithAndWithoutCouponThisMonth(req.branchId()));
     }
 
     /**
@@ -70,7 +70,7 @@ public class OrderController {
      */
     @GetMapping("/bestsellers/top5")
     public ResponseEntity<?> getTop5BestsellersThisMonth(@ModelAttribute @Valid BranchIdReq req) {
-        return ResponseEntity.ok(branchService.getTop5BestsellersThisMonth(req.branchId()));
+        return ResponseEntity.ok(bsService.getTop5BestsellersThisMonth(req.branchId()));
     }
 
     /**
@@ -108,7 +108,7 @@ public class OrderController {
             @ModelAttribute @Valid BranchIdReq req,
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate) {
-        return ResponseEntity.ok(branchService.getOrdersFromConditions(pageable, req.branchId(), startDate, endDate));
+        return ResponseEntity.ok(bsService.getOrdersFromConditions(pageable, req.branchId(), startDate, endDate));
     }
 
     /**
@@ -136,6 +136,6 @@ public class OrderController {
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate,
             @RequestParam String branchName) {
-        return ResponseEntity.ok(branchService.getOrdersFromConditionsForAdmin(pageable, startDate, endDate, branchName));
+        return ResponseEntity.ok(bsService.getOrdersFromConditionsForAdmin(pageable, startDate, endDate, branchName));
     }
 }

@@ -5,7 +5,9 @@ import org.springframework.web.bind.annotation.*;
 
 import guro.spring.admin.dto.req.BranchIdReq;
 import guro.spring.admin.exception.CustomException;
-import guro.spring.admin.service.BranchService;
+import guro.spring.admin.service.BranchInventoryService;
+import guro.spring.admin.service.BranchStatisticsService;
+import guro.spring.admin.service.InventoryManagementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -13,7 +15,9 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/inventories")
 @RequiredArgsConstructor
 public class InventoryController {
-    private final BranchService branchService;
+    private final BranchStatisticsService bsService;
+    private final InventoryManagementService inventoryManagementService;
+    private final BranchInventoryService branchInventoryService;
 
     /**
      * 32번
@@ -31,7 +35,7 @@ public class InventoryController {
      */
     @GetMapping("/quarterly-depletion")
     public ResponseEntity<?> getQuarterlyDepletionFromBranch(@ModelAttribute @Valid BranchIdReq req) {
-        return ResponseEntity.ok(branchService.getQuarterlyIngredientUsageStats(req.branchId()));
+        return ResponseEntity.ok(bsService.getQuarterlyIngredientUsageStats(req.branchId()));
     }
 
     /**
@@ -53,7 +57,7 @@ public class InventoryController {
      */
     @GetMapping
     public ResponseEntity<?> getInventories(@ModelAttribute @Valid BranchIdReq req) {
-        return ResponseEntity.ok(branchService.getBranchInventories(req.branchId()));
+        return ResponseEntity.ok(inventoryManagementService.getBranchInventories(req.branchId()));
     }
 
     /**
@@ -75,6 +79,6 @@ public class InventoryController {
      */
     @GetMapping("/all")
     public ResponseEntity<?> getAllInventories() {
-        return ResponseEntity.ok(branchService.getBranchInventories());
+        return ResponseEntity.ok(branchInventoryService.getBranchInventories(null));
     }
 }

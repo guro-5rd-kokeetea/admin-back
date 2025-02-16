@@ -345,4 +345,22 @@ public class ProductOrderService {
     public List<QuarterlyIngredientUsageStats> getQuarterlyIngredientUsageStatsFromBranch(Branch branch) {
         return productOrderRepo.findQuarterlyIngredientUsageStatsFromBranch(branch);
     }
+
+    /**
+     * 지점의 주문 내역을 날짜 범위에 따라 페이지네이션하여 조회합니다.
+     * 날짜 범위가 지정되지 않은 경우 해당 지점의 전체 주문을 조회합니다.
+     *
+     * @param pageable  페이지네이션 정보를 담은 객체
+     * @param branch    주문을 조회할 지점 엔티티
+     * @param startDate 조회 시작 날짜 (null 가능)
+     * @param endDate   조회 종료 날짜 (null 가능)
+     * @return 지점의 주문 내역을 담은 Page 객체
+     */
+    public Page<ProductOrder> getOrders(Pageable pageable, Branch branch, LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            return getOrdersFromBranch(pageable, branch);
+        } else {
+            return getOrdersFromBranchBetweenDates(pageable, branch, startDate, endDate);
+        }
+    }
 }
