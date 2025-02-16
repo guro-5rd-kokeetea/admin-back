@@ -1,7 +1,8 @@
 package guro.spring.admin.controller;
 
 import guro.spring.admin.dto.req.StockOrderReq;
-import guro.spring.admin.service.BranchService;
+import guro.spring.admin.service.OrderManagementService;
+import guro.spring.admin.service.StockOrderProcessingService;
 import guro.spring.admin.service.StockOrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,100 +18,103 @@ import guro.spring.admin.dto.req.BranchIdReq;
 @RestController
 public class StockOrderController {
     private final StockOrderService stockOrderService;
-    private final BranchService branchService;
+    private final OrderManagementService orderManagementService;
+    private final StockOrderProcessingService sopService;
 
     /**
      * 14. 발주 요청 내역(지점)
      * GET /api/stock-orders?{param}
+     * 
      * @param branchId 지점 ID
      * @return stock_orders 발주 요청 내역
-     * {
-     *     stock_orders: [
-     *          {
-     *              id: 발주 ID,
-     *              date: 발주 날짜,
-     *              ingredient_name: 재료 이름,
-     *              quantity: 신청 수량,
-     *              price: 가격,
-     *              status: 발주 상태
-     *              branch_name : 지점명(본사 요청 시)
-     *           }, ...
-     *      ],
-     *      total_page: 총 페이지 수
-     * }
+     *         {
+     *         stock_orders: [
+     *         {
+     *         id: 발주 ID,
+     *         date: 발주 날짜,
+     *         ingredient_name: 재료 이름,
+     *         quantity: 신청 수량,
+     *         price: 가격,
+     *         status: 발주 상태
+     *         branch_name : 지점명(본사 요청 시)
+     *         }, ...
+     *         ],
+     *         total_page: 총 페이지 수
+     *         }
      */
-     @GetMapping
-        public ResponseEntity<?> getStockOrders(
-                @RequestParam(value = "branchId", required = false) long branchId,
-                @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable
-        ) {
-            return ResponseEntity.ok(branchService.getStockOrders(branchId, pageable));
-        }
+    @GetMapping
+    public ResponseEntity<?> getStockOrders(
+            @RequestParam(value = "branchId", required = true) long branchId,
+            @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(orderManagementService.getStockOrders(branchId, pageable));
+    }
 
     /**
      * 14. 발주 요청 내역(본사)
      * GET /api/stock-orders/all?{param}
+     * 
      * @return stock_orders 전체 발주 요청 내역
-     * {
-     *     stock_orders: [
-     *          {
-     *              id: 발주 ID,
-     *              date: 발주 날짜,
-     *              ingredient_name: 재료 이름,
-     *              quantity: 신청 수량,
-     *              price: 가격,
-     *              status: 발주 상태
-     *              branch_name : 지점명(본사 요청 시)
-     *           }, ...
-     *      ],
-     *      total_page: 총 페이지 수
-     * }
+     *         {
+     *         stock_orders: [
+     *         {
+     *         id: 발주 ID,
+     *         date: 발주 날짜,
+     *         ingredient_name: 재료 이름,
+     *         quantity: 신청 수량,
+     *         price: 가격,
+     *         status: 발주 상태
+     *         branch_name : 지점명(본사 요청 시)
+     *         }, ...
+     *         ],
+     *         total_page: 총 페이지 수
+     *         }
      */
     @GetMapping("/all")
-        public ResponseEntity<?> getStockOrdersAll(
-            @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable
-        ) {
-            return ResponseEntity.ok(branchService.getStockOrdersAll(pageable));
-        }
-
+    public ResponseEntity<?> getStockOrdersAll(
+            @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable) {
+        return ResponseEntity.ok(stockOrderService.getStockOrders(null, pageable));
+    }
 
     /**
      * 15. 발주 승인
      * POST/api/stock-orders/{stockOrderId}/accept
+     * 
      * @param stockOrderId 발주 ID
      */
-     @PostMapping("/{stockOrderId}/accept")
-        public ResponseEntity<?> acceptStockOrder(@PathVariable long stockOrderId) {
-            stockOrderService.approveStockOrder(stockOrderId);
-            return ResponseEntity.ok().build();
-        }
+    @PostMapping("/{stockOrderId}/accept")
+    public ResponseEntity<?> acceptStockOrder(@PathVariable long stockOrderId) {
+        stockOrderService.approveStockOrder(stockOrderId);
+        return ResponseEntity.ok().build();
+    }
 
     /**
      * 16. 발주 반려
      * POST/api/stock-orders/{stockOrderId}/deny
+     * 
      * @param stockOrderId 발주 ID
      */
     @PostMapping("/{stockOrderId}/deny")
-        public ResponseEntity<?> denyStockOrder(@PathVariable long stockOrderId) {
-            stockOrderService.rejectStockOrder(stockOrderId);
-            return ResponseEntity.ok().build();
-        }
+    public ResponseEntity<?> denyStockOrder(@PathVariable long stockOrderId) {
+        stockOrderService.rejectStockOrder(stockOrderId);
+        return ResponseEntity.ok().build();
+    }
 
     /**
      * 42. 특정 지점에서 발주 요청
      * POST/api/stock-order?{param}
+     * 
      * @param req 지점 ID를 포함하는 요청 객체
      * @RequestBody 발주 요청 정보
-     * {
-     *     ingredientId: 재료 ID
-     * 	   quantity: 수량
-     * }
+     *              {
+     *              ingredientId: 재료 ID
+     *              quantity: 수량
+     *              }
      */
     @PostMapping
-        public ResponseEntity<?> RequestStockOrder(
+    public ResponseEntity<?> RequestStockOrder(
             @ModelAttribute @Valid BranchIdReq req,
             @Valid StockOrderReq stockOrderReq) {
-        branchService.requestStockOrder(req.branchId(), stockOrderReq);
+        sopService.requestStockOrder(req.branchId(), stockOrderReq);
         return ResponseEntity.ok().build();
     }
 }

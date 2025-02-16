@@ -6,13 +6,10 @@ import java.util.List;
 
 import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
 import guro.spring.admin.dto.repo.BranchRepoDTO;
-import guro.spring.admin.dto.repo.StockOrderRepoDTO;
 import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
-import guro.spring.admin.dto.req.StockOrderReq;
 import guro.spring.admin.dto.resp.LoginSuccessResp;
 import guro.spring.admin.entity.Branch;
-import guro.spring.admin.entity.Ingredient;
 import guro.spring.admin.enums.BranchStatus;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.repository.BranchRepo;
@@ -21,8 +18,6 @@ import lombok.RequiredArgsConstructor;
 
 import guro.spring.admin.exception.ErrorEnum;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -35,8 +30,6 @@ public class BranchService {
     private final ProductOrderService productOrderService;
     private final BranchRepo branchRepo;
     private final BranchInventoryService branchInventoryService;
-    private final StockOrderService stockOrderService;
-    private final IngredientService ingredientService;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
 
@@ -76,14 +69,6 @@ public class BranchService {
         return branchRepo.findById(branchId).orElseThrow(() -> new CustomException(ErrorEnum.BRANCH_NOT_FOUND));
     }
 
-    
-
-    
-
-    
-
-    
-
     /**
      * 8번
      * 청구 금액을 기준으로 내림차순 정렬된 상위 10개 지점을 조회합니다.
@@ -95,18 +80,6 @@ public class BranchService {
         return branchRepo.findTop10ByOrderByBilledAmountDesc();
     }
 
-    
-
-    
-
-    
-
-    
-
-   
-
-    
-
     /**
      * 13번(본사)
      * 전체 재고 목록 조회
@@ -117,45 +90,7 @@ public class BranchService {
         return branchInventoryService.getBranchInventories(null);
     }
 
-    /**
-     * 14번
-     * 지점의 발주 내역 조회
-     * 
-     * @param branchId 조회할 지점의 ID
-     * @param pageable 페이지네이션 정보를 담은 객체
-     * @return 지점의 발주 내역
-     */
-    public Page<StockOrderRepoDTO.StockOrders> getStockOrders(long branchId, Pageable pageable) {
-        Branch branch = findBranchIdOrException(branchId);
-        return stockOrderService.getStockOrders(branch, pageable);
-    }
-
-    /**
-     * 14번(본사)
-     * 전체 지점의 발주 내역 조회
-     *
-     * @param pageable 페이지네이션 정보를 담은 객체
-     * @return 전체 지점의 발주 내역
-     */
-    public Page<StockOrderRepoDTO.StockOrders> getStockOrdersAll(Pageable pageable) {
-        return stockOrderService.getStockOrders(null, pageable);
-    }
-
-    /**
-     * 42번
-     * 특정 지점에서 발주 요청 (지점만 가능)
-     * 
-     * @param branchId     발주 요청을 하는 지점의 ID
-     * @param ingredientId 발주할 재료의 ID
-     * @param quantity     발주 수량
-     * @throws CustomException 지점 ID 또는 재료 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND
-     *                         또는 ErrorEnum.INGREDIENT_NOT_FOUND와 함께 발생
-     */
-    public void requestStockOrder(long branchId, StockOrderReq req) {
-        Branch branch = findBranchIdOrException(branchId);
-        Ingredient ingredient = ingredientService.findIngredientIdOrException(req.ingredientId());
-        stockOrderService.requestStockOrder(branch, ingredient, req.quantity());
-    }
+    
 
     /**
      * 5번
@@ -222,8 +157,6 @@ public class BranchService {
                 .build();
         branchRepo.save(branch);
     }
-
-    
 
     /**
      * 지점의 최근 7일간 매출 성장률 추이를 계산하여 반환합니다.
