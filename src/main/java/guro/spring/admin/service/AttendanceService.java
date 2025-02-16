@@ -1,7 +1,6 @@
 package guro.spring.admin.service;
 
 import guro.spring.admin.dto.repo.AttendanceRepoDTO;
-import guro.spring.admin.dto.req.AttendanceUpdateReq;
 import guro.spring.admin.dto.resp.DayAttendanceStatsResp;
 import guro.spring.admin.entity.Attendance;
 import guro.spring.admin.entity.Employee;
@@ -9,6 +8,7 @@ import guro.spring.admin.enums.AttendanceStatus;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.AttendanceRepo;
+import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,7 +25,6 @@ import java.util.*;
 public class AttendanceService {
     private final AttendanceRepo attendanceRepo;
     private final EmployeeService employeeService;
-    private final SalaryService salaryService;
 
     /**
      * 25번
@@ -160,7 +159,7 @@ public class AttendanceService {
      * 새로운 근태 추적 기간이 시작될 때 사용하도록 설계되었습니다.
      */
     @Transactional
-    private void initAttendanceForAllEmployees() {
+    public void initAttendanceForAllEmployees() {
         List<Employee> employees = employeeService.getAll();
         for (Employee employee : employees) {
             initAttendanceRecord(employee);
@@ -181,34 +180,80 @@ public class AttendanceService {
     }
 
     /**
-     * 직원의 출근 및 퇴근 시간을 기록합니다.
+     * 주어진 직원의 가장 최근 근태 기록을 조회합니다.
      * 
-     * @param employee     기록할 직원 객체
-     * @param checkInTime  출근 시간
-     * @param checkOutTime 퇴근 시간
-     * @throws CustomException 근태 기록을 찾을 수 없는 경우 발생
+     * @param employee 근태 기록을 조회할 직원
+     * @return 직원의 가장 최근 근태 기록
+     * @throws CustomException 근태 기록을 찾을 수 없는 경우
      */
-    private void recordEmployeeAttendance(Employee employee, LocalDateTime checkInTime, LocalDateTime checkOutTime) {
+    public Attendance findLatestAttendanceByEmployee(Employee employee) {
+        return attendanceRepo.findTopByEmployeeOrderById(employee)
+                .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
+    }
+
+    /**
+     * 주어진 직원의 출근 및 퇴근 시간을 기록합니다.
+     * 
+     * 이 메서드는 직원의 가장 최근 근태 기록을 조회하고, 주어진 출근 및 퇴근 시간이 유효한지 확인한 후,
+     * 근태 상태를 업데이트합니다. 그런 다음, 업데이트된 근태 기록을 저장소에 저장합니다.
+     *
+     * @param employee     출근 및 퇴근 시간을 기록할 직원
+     * @param checkInTime  직원의 실제 출근 시간
+     * @param checkOutTime 직원의 실제 퇴근 시간
+     * @throws CustomException 근태 기록을 찾을 수 없는 경우
+     */
+    public void recordEmployeeCheckInOut(Employee employee, LocalDateTime checkInTime, LocalDateTime checkOutTime) {
+        Attendance attendance = getLatestAttendance(employee);
         LocalDateTime originalCheckInTime = employee.getPosition().getCheckInTime();
         LocalDateTime originalCheckOutTime = employee.getPosition().getCheckOutTime();
 
-        // 정상 출근
         boolean isCheckInValid = isCheckInValid(checkInTime, originalCheckInTime);
-
-        // 정상 퇴근
         boolean isCheckOutValid = isCheckOutValid(checkOutTime, originalCheckOutTime);
 
-        Attendance attendance = attendanceRepo.findTopByEmployeeOrderById(employee)
-                .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
+        AttendanceLog log = AttendanceLog.builder()
+                .attendance(attendance)
+                .isCheckInValid(isCheckInValid)
+                .isCheckOutValid(isCheckOutValid)
+                .checkInTime(checkInTime)
+                .checkOutTime(checkOutTime)
+                .build();
 
-        // 근태 상태 업데이트
-        attendance.updateStatus(isCheckInValid, isCheckOutValid);
-        if (!attendance.getStatus().equals(AttendanceStatus.결근)) {
-            attendance.setCheckInTime(checkInTime);
-            attendance.setCheckOutTime(checkOutTime);
-        }
-
+        updateAttendanceStatus(log);
         attendanceRepo.save(attendance);
+    }
+
+    /**
+     * 주어진 직원의 가장 최근 근태 기록을 조회합니다.
+     *
+     * @param employee 근태 기록을 조회할 직원
+     * @return 직원의 가장 최근 근태 기록
+     * @throws CustomException 근태 기록을 찾을 수 없는 경우
+     */
+    private Attendance getLatestAttendance(Employee employee) {
+        return attendanceRepo.findTopByEmployeeOrderById(employee)
+                .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
+    }
+
+    /**
+     * 주어진 출근 및 퇴근 시간의 유효성을 기반으로 근태 상태를 업데이트합니다.
+     * 
+     * 이 메서드는 출근 및 퇴근 시간이 유효한지 여부에 따라 근태 상태를 업데이트하고,
+     * 결근이 아닌 경우 출근 및 퇴근 시간을 설정합니다.
+     *
+     * @param log 출근 및 퇴근 시간과 유효성 정보를 포함하는 AttendanceLog 객체
+     */
+    private void updateAttendanceStatus(AttendanceLog log) {
+        log.attendance().updateStatus(log.isCheckInValid(), log.isCheckOutValid());
+        if (!log.attendance().getStatus().equals(AttendanceStatus.결근)) {
+            log.attendance().setCheckInTime(log.checkInTime());
+            log.attendance().setCheckOutTime(log.checkOutTime());
+        }
+    }
+
+    @Builder
+    private record AttendanceLog(
+            Attendance attendance, boolean isCheckInValid, boolean isCheckOutValid, LocalDateTime checkInTime,
+            LocalDateTime checkOutTime) {
     }
 
     /**
@@ -241,31 +286,5 @@ public class AttendanceService {
         return checkOutTime.getHour() > originalCheckOutTime.getHour() ||
                 (checkOutTime.getHour() == originalCheckOutTime.getHour()
                         && checkOutTime.getMinute() >= originalCheckOutTime.getMinute());
-    }
-
-    /**
-     * 모든 직원의 근태 기록을 초기화하고, 주어진 출근 및 퇴근 시간 업데이트 요청을 처리합니다.
-     * 
-     * @param attendanceUpdateReq 출근 및 퇴근 시간 업데이트 요청 객체
-     */
-    @Transactional
-    public void processAttendanceUpdates(AttendanceUpdateReq attendanceUpdateReq) {
-        initAttendanceForAllEmployees();
-        // 출근/퇴근 업데이트
-        updateAttendanceRecords(attendanceUpdateReq);
-    }
-
-    /**
-     * 주어진 출근 및 퇴근 시간 업데이트 요청을 처리합니다.
-     * 각 직원의 출근 및 퇴근 시간을 기록하고, 결근 시 급여를 차감합니다.
-     *
-     * @param attendanceUpdateReq 출근 및 퇴근 시간 업데이트 요청 객체
-     */
-    private void updateAttendanceRecords(AttendanceUpdateReq attendanceUpdateReq) {
-        for (AttendanceUpdateReq.AttendanceRecord item : attendanceUpdateReq.attendances()) {
-            Employee employee = employeeService.getByCardUuid(item.cardUuid());
-            recordEmployeeAttendance(employee, item.checkInTime(), item.checkOutTime());
-            salaryService.deductSalaryForAbsence(employee);
-        }
     }
 }

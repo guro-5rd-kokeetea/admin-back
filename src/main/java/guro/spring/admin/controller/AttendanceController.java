@@ -2,6 +2,7 @@ package guro.spring.admin.controller;
 
 import guro.spring.admin.dto.req.AttendanceUpdateReq;
 import guro.spring.admin.entity.Employee;
+import guro.spring.admin.service.AttendanceManagementService;
 import guro.spring.admin.service.AttendanceService;
 import guro.spring.admin.service.EmployeeService;
 import jakarta.validation.Valid;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AttendanceController {
     private final AttendanceService attendanceService;
     private final EmployeeService employeeService;
+    private final AttendanceManagementService attendanceManagementService;
 
     /**
      * 25. 직원 근태 내역
@@ -81,7 +83,7 @@ public class AttendanceController {
     @PostMapping
     public ResponseEntity<?> updateAttendanceRecords(
             @RequestBody @Valid AttendanceUpdateReq attendanceUpdateReq) {
-        attendanceService.processAttendanceUpdates(attendanceUpdateReq);
+        attendanceManagementService.processAttendanceUpdates(attendanceUpdateReq);
         return ResponseEntity.ok().build();
     }
 }

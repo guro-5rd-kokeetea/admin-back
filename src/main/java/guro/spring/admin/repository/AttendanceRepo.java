@@ -66,16 +66,16 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
      * ORDER BY EXTRACT(DOW FROM a.checkInTime)
      * """)
      */
-    @Query("""
-            SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$DayAttendanceStats(
-                DAY(a.checkInTime),
-                a.status,
-                COUNT(a.id)
-            )
-            FROM Attendance a
-            WHERE DATE(a.checkInTime) < :today
-            GROUP BY DAY(a.checkInTime), a.status
-            ORDER BY DAY(a.checkInTime)
+    @Query(""" 
+            SELECT new guro.spring.admin.dto.repo.AttendanceRepoDTO$DayAttendanceStats( 
+                DAY(a.checkInTime), 
+                a.status, 
+                COUNT(a.id) 
+            ) 
+            FROM Attendance a 
+            WHERE DATE(a.checkInTime) < :today 
+            GROUP BY DAY(a.checkInTime), a.status 
+            ORDER BY DAY(a.checkInTime) 
             """)
     List<AttendanceRepoDTO.DayAttendanceStats> findDayAttendanceStatistics(@Param("today") LocalDate today);
 

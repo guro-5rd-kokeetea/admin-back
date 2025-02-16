@@ -47,9 +47,9 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      *         데이터가 없는 경우 Optional.empty()를 반환합니다.
      */
     @Query("""
-                SELECT EXTRACT(HOUR FROM p.date)
+                SELECT HOUR(p.date)
                 FROM ProductOrder p
-                GROUP BY EXTRACT(HOUR FROM p.date)
+                GROUP BY HOUR(p.date)
                 ORDER BY COUNT(p) DESC
                 LIMIT 1
             """)
@@ -64,10 +64,13 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
      */
     @Query("""
-                SELECT CAST(COUNT(CASE WHEN p.coupon IS NOT NULL THEN 1 END) AS double) / COUNT(p) * 100
+                SELECT CAST(
+                    COUNT(
+                        CASE WHEN p.coupon IS NOT NULL THEN 1 END
+                    ) AS double) / COUNT(p) * 100
                 FROM ProductOrder p
-                WHERE EXTRACT(MONTH FROM p.date) = EXTRACT(MONTH FROM :date)
-                AND EXTRACT(YEAR FROM p.date) = EXTRACT(YEAR FROM :date)
+                WHERE MONTH(p.date) = MONTH(:date)
+                AND YEAR(p.date) = YEAR(:date)
                 AND p.branch = :branch
             """)
     Optional<Double> getCouponUsageRateForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
@@ -83,8 +86,8 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
     @Query("""
                 SELECT SUM(p.billedAmount)
                 FROM ProductOrder p
-                WHERE EXTRACT(MONTH FROM p.date) = EXTRACT(MONTH FROM :date)
-                AND EXTRACT(YEAR FROM p.date) = EXTRACT(YEAR FROM :date)
+                WHERE MONTH(p.date) = MONTH(:date)
+                AND YEAR(p.date) = YEAR(:date)
                 AND p.branch = :branch
             """)
     Optional<Long> getTotalSalesForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
@@ -106,8 +109,8 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
                     SUM(pod.quantity)
                 )
                 FROM ProductOrderDetail pod
-                WHERE EXTRACT(MONTH FROM pod.productOrder.date) = EXTRACT(MONTH FROM CURRENT_DATE)
-                AND EXTRACT(YEAR FROM pod.productOrder.date) = EXTRACT(YEAR FROM CURRENT_DATE)
+                WHERE MONTH(pod.productOrder.date) = MONTH(CURRENT_DATE)
+                AND YEAR(pod.productOrder.date) = YEAR(CURRENT_DATE)
                 AND pod.productOrder.branch = :branch
                 GROUP BY pod.product.name
                 ORDER BY SUM(pod.quantity) DESC
@@ -134,8 +137,8 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
                     SUM(pod.quantity)
                 )
                 FROM ProductOrderDetail pod
-                WHERE EXTRACT(MONTH FROM pod.productOrder.date) = EXTRACT(MONTH FROM CURRENT_DATE)
-                AND EXTRACT(YEAR FROM pod.productOrder.date) = EXTRACT(YEAR FROM CURRENT_DATE)
+                WHERE MONTH(pod.productOrder.date) = MONTH(CURRENT_DATE)
+                AND YEAR(pod.productOrder.date) = YEAR(CURRENT_DATE)
                 GROUP BY pod.product.name
                 ORDER BY SUM(pod.quantity) DESC
                 LIMIT 5
@@ -160,10 +163,10 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
             SELECT new guro.spring.admin.dto.repo.ProductOrderRepoDTO$QuarterlyIngredientUsageStats(
                 i.name,
                 CASE
-                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 1 AND 3 THEN 'Q1'
-                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 4 AND 6 THEN 'Q2'
-                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 7 AND 9 THEN 'Q3'
-                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 10 AND 12 THEN 'Q4'
+                    WHEN MONTH(po.date) BETWEEN 1 AND 3 THEN 'Q1'
+                    WHEN MONTH(po.date) BETWEEN 4 AND 6 THEN 'Q2'
+                    WHEN MONTH(po.date) BETWEEN 7 AND 9 THEN 'Q3'
+                    WHEN MONTH(po.date) BETWEEN 10 AND 12 THEN 'Q4'
                 END,
                 SUM(pod.quantity * r.quantity)
             )
@@ -171,15 +174,15 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
             JOIN po.pods pod
             JOIN Recipe r ON r.product = pod.product
             JOIN r.ingredient i
-            WHERE EXTRACT(YEAR FROM po.date) = EXTRACT(YEAR FROM CURRENT_DATE)
+            WHERE YEAR(po.date) = YEAR(CURRENT_DATE)
             AND po.branch = :branch
             GROUP BY
                 i.name,
                 CASE
-                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 1 AND 3 THEN 'Q1'
-                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 4 AND 6 THEN 'Q2'
-                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 7 AND 9 THEN 'Q3'
-                    WHEN EXTRACT(MONTH FROM po.date) BETWEEN 10 AND 12 THEN 'Q4'
+                    WHEN MONTH(po.date) BETWEEN 1 AND 3 THEN 'Q1'
+                    WHEN MONTH(po.date) BETWEEN 4 AND 6 THEN 'Q2'
+                    WHEN MONTH(po.date) BETWEEN 7 AND 9 THEN 'Q3'
+                    WHEN MONTH(po.date) BETWEEN 10 AND 12 THEN 'Q4'
                 END
             """)
     List<ProductOrderRepoDTO.QuarterlyIngredientUsageStats> findQuarterlyIngredientUsageStatsFromBranch(

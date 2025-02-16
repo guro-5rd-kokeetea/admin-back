@@ -127,4 +127,16 @@ public class EmployeeService {
     public List<Employee> getAll() {
         return employeeRepo.findAll();
     }
+
+    public void deductDailySalary(Employee employee) {
+        int originalSalary = employee.getPosition().getSalary();
+
+        // 일급 구하기
+        int dailySalary = originalSalary / 30;
+
+        // 급여 차감
+        employee.updateSalary(employee.getSalary() - dailySalary);
+
+        employeeRepo.save(employee);
+    }
 }
