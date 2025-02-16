@@ -71,6 +71,7 @@ public class StockOrderService {
                 .orElseThrow(() -> new CustomException(ErrorEnum.STOCK_ORDER_NOT_FOUND));
     }
 
+    @Transactional
     public void approveStockOrder(StockOrder stockOrder) {
         if (stockOrder.getStockOrderStatus() != StockOrderStatus.대기) { // 발주 상태가 대기일 때만 승인 가능
             throw new CustomException(ErrorEnum.INVALID_STOCK_ORDER_STATUS);

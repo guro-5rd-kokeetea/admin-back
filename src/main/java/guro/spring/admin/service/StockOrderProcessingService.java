@@ -1,6 +1,7 @@
 package guro.spring.admin.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import guro.spring.admin.dto.req.StockOrderReq;
 import guro.spring.admin.entity.Branch;
@@ -25,6 +26,7 @@ public class StockOrderProcessingService {
      * @throws CustomException 지점 ID 또는 재료 ID가 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND
      *                         또는 ErrorEnum.INGREDIENT_NOT_FOUND와 함께 발생
      */
+    @Transactional
     public void requestStockOrder(long branchId, StockOrderReq req) {
         Branch branch = branchService.findBranchIdOrException(branchId);
         Ingredient ingredient = ingredientService.findIngredientIdOrException(req.ingredientId());
