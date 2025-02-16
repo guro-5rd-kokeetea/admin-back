@@ -2,6 +2,7 @@ package guro.spring.admin.repository;
 
 import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
 import guro.spring.admin.entity.Branch;
+import guro.spring.admin.entity.Ingredient;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import guro.spring.admin.entity.BranchInventory;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface BranchInventoryRepo extends JpaRepository<BranchInventory, Long> {
     /**
@@ -33,4 +35,9 @@ public interface BranchInventoryRepo extends JpaRepository<BranchInventory, Long
         FROM BranchInventory bi
         """)
     List<BranchInventoryRepoDTO.Ingredients> findAllBranchInventories();
+
+    /**
+     * 특정 지점에서 특정 재료의 재고 조회 (재고 업데이트를 위함)
+     */
+    Optional<BranchInventory> findByBranchAndIngredient(Branch branch, Ingredient ingredient);
 }

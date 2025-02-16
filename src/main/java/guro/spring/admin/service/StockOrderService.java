@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class StockOrderService {
     private final StockOrderRepo stockOrderRepo;
+    private final BranchInventoryService biService;
 
     /**
      * 발주 내역 조회 (특정 지점 or 전체 본사)
@@ -61,6 +62,8 @@ public class StockOrderService {
 
         stockOrder.updateStatus(StockOrderStatus.승인);
         stockOrderRepo.save(stockOrder);
+        // 재고 업데이트
+        biService.updateBranchInventory(stockOrder);
     }
 
     /**
@@ -79,4 +82,5 @@ public class StockOrderService {
         stockOrder.updateStatus(StockOrderStatus.반려);
         stockOrderRepo.save(stockOrder);
     }
+
 }
