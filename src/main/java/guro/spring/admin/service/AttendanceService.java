@@ -242,6 +242,7 @@ public class AttendanceService {
      * @param checkOutTime 직원의 실제 퇴근 시간
      * @throws CustomException 근태 기록을 찾을 수 없는 경우
      */
+    @Transactional
     public void recordEmployeeCheckInOut(Employee employee, LocalDateTime checkInTime, LocalDateTime checkOutTime) {
         Attendance attendance = getLatestAttendance(employee);
         LocalDateTime originalCheckInTime = employee.getPosition().getCheckInTime();
