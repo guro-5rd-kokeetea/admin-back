@@ -1,0 +1,72 @@
+package guro.spring.admin.service;
+
+import java.time.LocalDate;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import guro.spring.admin.entity.Branch;
+import guro.spring.admin.entity.ProductOrder;
+import guro.spring.admin.exception.CustomException;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class BranchOrderService {
+    private final BranchService branchService;
+    private final ProductOrderService productOrderService;
+
+    /**
+     * 11번(지점)
+     * 특정 지점의 주문 내역을 페이지네이션하여 조회합니다.
+     * 날짜 범위가 지정된 경우 해당 기간의 주문만 조회하며,
+     * 날짜 범위가 지정되지 않은 경우 전체 주문을 조회합니다.
+     *
+     * @param pageable  페이지네이션 정보를 담은 객체
+     * @param branchId  조회할 지점의 ID
+     * @param startDate 조회 시작 날짜 (null 가능)
+     * @param endDate   조회 종료 날짜 (null 가능)
+     * @return 지점의 주문 내역을 담은 Page 객체
+     * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
+     *                         발생
+     */
+    public Page<ProductOrder> getOrdersFromConditions(
+            Pageable pageable, long branchId, LocalDate startDate, LocalDate endDate) {
+        Branch branch = branchService.findBranchIdOrException(branchId);
+        return productOrderService.getOrders(pageable, branch, startDate, endDate);
+    }
+
+    /**
+     * 11번(본사)
+     * 전체 주문 내역을 페이지네이션하여 조회합니다.
+     * 지점명과 날짜 범위를 기준으로 필터링된 주문을 반환합니다.
+     *
+     * @param pageable   페이지네이션 정보를 담은 객체
+     * @param startDate  조회 시작 날짜 (null 가능)
+     * @param endDate    조회 종료 날짜 (null 가능)
+     * @param branchName 조회할 지점명 (null 가능)
+     * @return 필터링된 주문 내역을 담은 Page 객체
+     *         - 지점명이 존재하는 경우: 해당 지점의 주문만 반환
+     *         - 지점명이 없는 경우: 전체 지점의 주문 반환
+     *         - 날짜 범위가 지정된 경우: 해당 기간의 주문만 반환
+     *         - 날짜 범위가 없는 경우: 전체 기간의 주문 반환
+     */
+    public Page<ProductOrder> getOrdersFromConditionsForAdmin(
+            Pageable pageable, LocalDate startDate, LocalDate endDate, String branchName) {
+        Branch branch = branchService.getBranchByName(branchName);
+        Page<ProductOrder> orders;
+
+        // 지점명이 존재하는 경우 해당 지점의 주문을 조회
+        if (branch != null) {
+            orders = productOrderService.getOrders(pageable, branch, startDate, endDate);
+        } else {
+            if (startDate == null || endDate == null) {
+                orders = productOrderService.getOrders(pageable);
+            } else {
+                orders = productOrderService.getOrdersBetweenDates(pageable, startDate, endDate);
+            }
+        }
+        return orders;
+    }
+}

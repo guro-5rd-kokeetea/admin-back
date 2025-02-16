@@ -11,8 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import guro.spring.admin.dto.req.BranchIdReq;
-import guro.spring.admin.service.BranchService;
-import guro.spring.admin.service.BranchStatisticsService;
+import guro.spring.admin.service.BranchSalesService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -21,9 +20,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RestController
 public class SalesController {
-    private final BranchService branchService;
     private final ProductOrderService productOrderService;
-    private final BranchStatisticsService bsService;
+    private final BranchSalesService bsService;
 
     /**
      * 37번
@@ -46,7 +44,7 @@ public class SalesController {
      */
     @GetMapping("/growth/trend/7-day")
     public ResponseEntity<List<Double>> getSalesGrowthTrend7Days(@ModelAttribute @Valid BranchIdReq request) {
-        List<Double> growthTrend = branchService.getSalesGrowthTrend7Days(request.branchId());
+        List<Double> growthTrend = bsService.getSalesGrowthTrend7Days(request.branchId());
         return ResponseEntity.ok(growthTrend);
     }
 

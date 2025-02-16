@@ -1,7 +1,5 @@
 package guro.spring.admin.service;
 
-import guro.spring.admin.dto.req.EmployeeRegisterReq;
-import guro.spring.admin.dto.req.EmployeeUpdateReq;
 import guro.spring.admin.dto.resp.EmployeeResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Employee;
@@ -19,7 +17,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class EmployeeService {
     private final EmployeeRepo employeeRepo;
-    private final PositionService positionService;
+
+    public Employee findEmployeeById(Long id) {
+        return employeeRepo.findById(id)
+                .orElseThrow(() -> new CustomException(ErrorEnum.EMPLOYEE_NOT_FOUND));
+    }
 
     /**
      * 21번
@@ -39,22 +41,7 @@ public class EmployeeService {
         return employees;
     }
 
-    /**
-     * 22번
-     * 직원 정보 수정 (이름, 연락처, 직책) 본사만 가능
-     */
-    @Transactional
-    public void updateEmployee(long id, EmployeeUpdateReq req) {
-        // 정보를 수정할 직원 조회(없으면 예외 발생)
-        Employee employee = employeeRepo.findById(id)
-                .orElseThrow(() -> new CustomException(ErrorEnum.EMPLOYEE_NOT_FOUND));
-
-        // 유효한 직급인지 확인
-        positionService.getPositionByName(req.position().getName());
-
-        // 직원 정보 수정
-        employee.updateEmployee(req.position(), req.name(), req.phone(), req.cardUuid());
-    }
+    
 
     /**
      * 23번
@@ -70,26 +57,9 @@ public class EmployeeService {
         employeeRepo.delete(employee);
     }
 
-    /**
-     * 24번
-     * 직원 등록(이름, 연락처, 직책, 지점명) 지점만 가능
-     */
     @Transactional
-    public void registerEmployee(Branch branch, EmployeeRegisterReq req) {
-        // 유효한 직급인지 확인하고 등록할 직책명 저장
-        positionService.getPositionByName(req.position().getName());
-
-        // 새 직원 등록
-        Employee newEmployee = Employee.builder()
-                .name(req.name())
-                .phone(req.phone())
-                .branch(branch)
-                .position(req.position())
-                .cardUuid(req.cardUuid())
-                .build();
-
-        // 새 직원 저장
-        employeeRepo.save(newEmployee);
+    public void saveEntity(Employee employee) {
+        employeeRepo.save(employee);
     }
 
     /**

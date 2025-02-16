@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import guro.spring.admin.dto.req.BranchIdReq;
 import guro.spring.admin.dto.resp.OrderDetailResp;
 import guro.spring.admin.exception.CustomException;
-import guro.spring.admin.service.BranchStatisticsService;
+import guro.spring.admin.service.BranchBestsellerService;
+import guro.spring.admin.service.BranchOrderService;
+import guro.spring.admin.service.BranchSalesService;
 import guro.spring.admin.service.ProductOrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +25,9 @@ import java.time.LocalDate;
 @RestController
 public class OrderController {
     private final ProductOrderService productOrderService;
-    private final BranchStatisticsService bsService;
+    private final BranchSalesService bsService;
+    private final BranchOrderService boService;
+    private final BranchBestsellerService bbsService;
 
     /**
      * 33번
@@ -70,7 +74,7 @@ public class OrderController {
      */
     @GetMapping("/bestsellers/top5")
     public ResponseEntity<?> getTop5BestsellersThisMonth(@ModelAttribute @Valid BranchIdReq req) {
-        return ResponseEntity.ok(bsService.getTop5BestsellersThisMonth(req.branchId()));
+        return ResponseEntity.ok(bbsService.getTop5BestsellersThisMonth(req.branchId()));
     }
 
     /**
@@ -108,7 +112,7 @@ public class OrderController {
             @ModelAttribute @Valid BranchIdReq req,
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate) {
-        return ResponseEntity.ok(bsService.getOrdersFromConditions(pageable, req.branchId(), startDate, endDate));
+        return ResponseEntity.ok(boService.getOrdersFromConditions(pageable, req.branchId(), startDate, endDate));
     }
 
     /**
@@ -136,6 +140,6 @@ public class OrderController {
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate,
             @RequestParam String branchName) {
-        return ResponseEntity.ok(bsService.getOrdersFromConditionsForAdmin(pageable, startDate, endDate, branchName));
+        return ResponseEntity.ok(boService.getOrdersFromConditionsForAdmin(pageable, startDate, endDate, branchName));
     }
 }

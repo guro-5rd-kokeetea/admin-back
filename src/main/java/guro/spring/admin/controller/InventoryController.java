@@ -5,8 +5,8 @@ import org.springframework.web.bind.annotation.*;
 
 import guro.spring.admin.dto.req.BranchIdReq;
 import guro.spring.admin.exception.CustomException;
+import guro.spring.admin.service.BranchIngredientUsageService;
 import guro.spring.admin.service.BranchInventoryService;
-import guro.spring.admin.service.BranchStatisticsService;
 import guro.spring.admin.service.InventoryManagementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,9 +15,9 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/inventories")
 @RequiredArgsConstructor
 public class InventoryController {
-    private final BranchStatisticsService bsService;
     private final InventoryManagementService inventoryManagementService;
     private final BranchInventoryService branchInventoryService;
+    private final BranchIngredientUsageService biuService;
 
     /**
      * 32번
@@ -35,7 +35,7 @@ public class InventoryController {
      */
     @GetMapping("/quarterly-depletion")
     public ResponseEntity<?> getQuarterlyDepletionFromBranch(@ModelAttribute @Valid BranchIdReq req) {
-        return ResponseEntity.ok(bsService.getQuarterlyIngredientUsageStats(req.branchId()));
+        return ResponseEntity.ok(biuService.getQuarterlyIngredientUsageStats(req.branchId()));
     }
 
     /**

@@ -5,6 +5,7 @@ import guro.spring.admin.dto.req.EmployeeUpdateReq;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.service.BranchService;
 import guro.spring.admin.service.EmployeeService;
+import guro.spring.admin.service.EmployeeManagementService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class EmployeeController {
     private final EmployeeService employeeService;
     private final BranchService branchService;
+    private final EmployeeManagementService emService;
 
     /**
      * 21. 간단한 직원 리스트
@@ -54,7 +56,7 @@ public class EmployeeController {
      */
     @PatchMapping("/{employeeId}")
     public ResponseEntity<?> updateEmployee(@PathVariable long employeeId, @RequestBody EmployeeUpdateReq req) {
-        employeeService.updateEmployee(employeeId, req);
+        emService.updateEmployee(employeeId, req);
         return ResponseEntity.ok().build();
     }
 
@@ -81,10 +83,10 @@ public class EmployeeController {
      *     card_uuid: 직원 카드 UUID
      * }
      */
+    // TODO
     @PostMapping
     public ResponseEntity<?> registerEmployee(@RequestParam long branchId, @Valid @RequestBody EmployeeRegisterReq req) {
-        Branch branch = branchService.findBranchIdOrException(branchId);
-        employeeService.registerEmployee(branch, req);
+        emService.registerEmployee(branchId, req);
         return ResponseEntity.ok().build();
     }
 

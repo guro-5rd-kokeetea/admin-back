@@ -63,12 +63,23 @@ public class AttendanceService {
     public List<DayAttendanceStatsResp> getDayAttendanceStatistics() {
         LocalDate today = LocalDate.now();
         long totalAttendanceCount = attendanceRepo.countByCheckInTimeBefore(today);
-        List<AttendanceRepoDTO.DayAttendanceStats> DayStatistics = attendanceRepo.findDayAttendanceStatistics(today);
+        List<AttendanceRepoDTO.DayAttendanceStats> dayStatistics = attendanceRepo.findDayAttendanceStatistics(today);
 
-        // 요일별 초기화
-        List<DayAttendanceStatsResp> statisticsList = new ArrayList<>();
+        Map<String, Map<String, Double>> statisticsMap = initializeStatisticsMap();
+
+        populateStatisticsMap(dayStatistics, totalAttendanceCount, statisticsMap);
+
+        return convertToDtoList(statisticsMap);
+    }
+
+    /**
+     * 요일별 초기 근태 통계 맵을 생성합니다.
+     * 각 요일에 대해 "on_time", "late", "left_early", "absent" 키를 가지는 맵을 초기화합니다.
+     *
+     * @return 요일별 초기 근태 통계 맵
+     */
+    private Map<String, Map<String, Double>> initializeStatisticsMap() {
         Map<String, Map<String, Double>> statisticsMap = new LinkedHashMap<>();
-
         for (DayOfWeek day : DayOfWeek.values()) {
             statisticsMap.put(day.name().toLowerCase(), new LinkedHashMap<>(Map.of(
                     "on_time", 0.0,
@@ -76,33 +87,62 @@ public class AttendanceService {
                     "left_early", 0.0,
                     "absent", 0.0)));
         }
+        return statisticsMap;
+    }
 
-        // 통계 데이터 변환
-        for (AttendanceRepoDTO.DayAttendanceStats row : DayStatistics) {
-            int dayOfWeekValue = row.day();
-            AttendanceStatus status = row.status();
-            long count = row.count();
-
-            // MySQL 1=Sunday, ..., 7=Saturday → Java 1=Monday, ..., 7=Sunday
-            String dayKey = DayOfWeek.of(dayOfWeekValue == 1 ? 7 : dayOfWeekValue - 1).name().toLowerCase();
-
-            // 비율 계산
-            double percentage = (totalAttendanceCount == 0) ? 0.0 : (count * 100.0 / totalAttendanceCount);
-
-            // 상태별 필드에 매핑
-            switch (status) {
-                case 정상 -> statisticsMap.get(dayKey).put("on_time", percentage);
-                case 지각 -> statisticsMap.get(dayKey).put("late", percentage);
-                case 조퇴 -> statisticsMap.get(dayKey).put("left_early", percentage);
-                case 결근 -> statisticsMap.get(dayKey).put("absent", percentage);
-            }
+    /**
+     * 주어진 요일별 근태 통계 데이터를 사용하여 통계 맵을 채웁니다.
+     *
+     * @param dayStatistics        요일별 근태 통계 데이터 리스트
+     * @param totalAttendanceCount 전체 근태 기록 수
+     * @param statisticsMap        요일별 근태 통계를 저장할 맵
+     */
+    private void populateStatisticsMap(List<AttendanceRepoDTO.DayAttendanceStats> dayStatistics,
+            long totalAttendanceCount, Map<String, Map<String, Double>> statisticsMap) {
+        for (AttendanceRepoDTO.DayAttendanceStats row : dayStatistics) {
+            String dayKey = convertDayOfWeek(row.day());
+            double percentage = calculatePercentage(row.count(), totalAttendanceCount);
+            updateStatisticsMap(statisticsMap, dayKey, row.status(), percentage);
         }
+    }
 
-        // DTO 리스트 변환
+    private String convertDayOfWeek(int dayOfWeekValue) {
+        return DayOfWeek.of(dayOfWeekValue == 1 ? 7 : dayOfWeekValue - 1).name().toLowerCase();
+    }
+
+    private double calculatePercentage(long count, long totalAttendanceCount) {
+        return (totalAttendanceCount == 0) ? 0.0 : (count * 100.0 / totalAttendanceCount);
+    }
+
+    /**
+     * 주어진 근태 상태와 비율을 사용하여 통계 맵을 업데이트합니다.
+     *
+     * @param statisticsMap 요일별 근태 통계를 저장하는 맵
+     * @param dayKey        요일을 나타내는 키 (예: "monday", "tuesday")
+     * @param status        근태 상태 (정상, 지각, 조퇴, 결근)
+     * @param percentage    해당 근태 상태의 비율
+     */
+    private void updateStatisticsMap(Map<String, Map<String, Double>> statisticsMap, String dayKey,
+            AttendanceStatus status, double percentage) {
+        switch (status) {
+            case 정상 -> statisticsMap.get(dayKey).put("on_time", percentage);
+            case 지각 -> statisticsMap.get(dayKey).put("late", percentage);
+            case 조퇴 -> statisticsMap.get(dayKey).put("left_early", percentage);
+            case 결근 -> statisticsMap.get(dayKey).put("absent", percentage);
+        }
+    }
+
+    /**
+     * 통계 맵을 DTO 리스트로 변환합니다.
+     *
+     * @param statisticsMap 요일별 근태 통계 맵
+     * @return 요일별 근태 통계 DTO 리스트
+     */
+    private List<DayAttendanceStatsResp> convertToDtoList(Map<String, Map<String, Double>> statisticsMap) {
+        List<DayAttendanceStatsResp> statisticsList = new ArrayList<>();
         for (Map.Entry<String, Map<String, Double>> entry : statisticsMap.entrySet()) {
             statisticsList.add(new DayAttendanceStatsResp(entry.getKey(), entry.getValue()));
         }
-
         return statisticsList;
     }
     // 응답 예시

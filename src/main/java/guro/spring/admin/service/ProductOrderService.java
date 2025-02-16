@@ -396,4 +396,24 @@ public class ProductOrderService {
             return 0;
         }
     }
+
+    /**
+     * 특정 지점의 전일 대비 일일 매출 증가율을 계산합니다.
+     *
+     * @param branch 매출 증가율을 계산할 지점 엔티티
+     * @param date   매출 증가율을 계산할 날짜
+     * @return 전일 대비 매출 증가율(백분율). 전일 매출이 0이거나
+     *         산술 예외가 발생하는 경우 0.0을 반환
+     */
+    public Double calculateDaySalesIncreaseRate(Branch branch, LocalDate date) {
+        LocalDate prevDate = date.minusDays(1);
+        long prevDaySales = getDayTotalSalesFromBranch(branch, prevDate);
+        long curDaySales = getDayTotalSalesFromBranch(branch, date);
+        try {
+            double increasePercentage = (curDaySales - prevDaySales) * 100 / prevDaySales;
+            return increasePercentage;
+        } catch (ArithmeticException e) {
+            return 0.0;
+        }
+    }
 }

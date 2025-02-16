@@ -1,10 +1,7 @@
 package guro.spring.admin.service;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
-import guro.spring.admin.dto.repo.BranchInventoryRepoDTO;
 import guro.spring.admin.dto.repo.BranchRepoDTO;
 import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
@@ -27,9 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class BranchService {
-    private final ProductOrderService productOrderService;
     private final BranchRepo branchRepo;
-    private final BranchInventoryService branchInventoryService;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
 
@@ -79,18 +74,6 @@ public class BranchService {
     public List<BranchRepoDTO.BranchAndTotalSales> getTop10ByOrderByBilledAmount() {
         return branchRepo.findTop10ByOrderByBilledAmountDesc();
     }
-
-    /**
-     * 13번(본사)
-     * 전체 재고 목록 조회
-     * 
-     * @return 지점의 재고 목록
-     */
-    public List<BranchInventoryRepoDTO.Ingredients> getBranchInventories() {
-        return branchInventoryService.getBranchInventories(null);
-    }
-
-    
 
     /**
      * 5번
@@ -156,44 +139,6 @@ public class BranchService {
                 .status(BranchStatus.영업)
                 .build();
         branchRepo.save(branch);
-    }
-
-    /**
-     * 지점의 최근 7일간 매출 성장률 추이를 계산하여 반환합니다.
-     *
-     * @param branchId 조회할 지점의 ID
-     * @param today    기준 날짜
-     * @return 최근 7일간의 일별 매출 성장률을 담은 List (과거부터 현재 순으로 정렬)
-     *         각 요소는 해당 일자의 전년 대비 매출 성장률을 백분율로 나타낸 Double 값
-     */
-    public List<Double> getSalesGrowthTrend7Days(long branchId) {
-        LocalDate today = LocalDate.now();
-        Branch branch = findBranchIdOrException(branchId);
-        List<Double> growthRateList = new ArrayList<>();
-        for (int i = 6; i >= 0; i--) {
-            growthRateList.add(calculateDaySalesIncreaseRate(branch, today.minusDays(i)));
-        }
-        return growthRateList;
-    }
-
-    /**
-     * 특정 지점의 전일 대비 일일 매출 증가율을 계산합니다.
-     *
-     * @param branch 매출 증가율을 계산할 지점 엔티티
-     * @param date   매출 증가율을 계산할 날짜
-     * @return 전일 대비 매출 증가율(백분율). 전일 매출이 0이거나
-     *         산술 예외가 발생하는 경우 0.0을 반환
-     */
-    private Double calculateDaySalesIncreaseRate(Branch branch, LocalDate date) {
-        LocalDate prevDate = date.minusDays(1);
-        long prevDaySales = productOrderService.getDayTotalSalesFromBranch(branch, prevDate);
-        long curDaySales = productOrderService.getDayTotalSalesFromBranch(branch, date);
-        try {
-            double increasePercentage = (curDaySales - prevDaySales) * 100 / prevDaySales;
-            return increasePercentage;
-        } catch (ArithmeticException e) {
-            return 0.0;
-        }
     }
 
     public Branch getBranchByName(String branchName) {
