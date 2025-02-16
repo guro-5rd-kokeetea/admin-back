@@ -32,6 +32,7 @@ public class BranchInventoryService {
     /**
      * 지점 재고 업데이트 (발주 승인 시 실행)
      */
+    @Transactional
     public void updateBranchInventory(StockOrder stockOrder) {
         // 발주 정보에서 지점 및 재료 가져오기
         Branch branch = stockOrder.getBranch();

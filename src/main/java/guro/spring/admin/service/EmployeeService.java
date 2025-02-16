@@ -98,6 +98,7 @@ public class EmployeeService {
         return employeeRepo.findAll();
     }
 
+    @Transactional
     public void deductDailySalary(Employee employee) {
         int originalSalary = employee.getPosition().getSalary();
 
