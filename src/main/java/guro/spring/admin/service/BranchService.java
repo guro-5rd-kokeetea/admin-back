@@ -118,7 +118,9 @@ public class BranchService {
     @Transactional
     public void updateBranch(long branchId, BranchUpdateReq req) {
         Branch branch = findBranchIdOrException(branchId);
-        branch.updateBranch(req.name(), req.phone(), req.status());
+        if(req.name() != null) branch.updateName(req.name());
+        if(req.phone() != null) branch.updatePhone(req.phone());
+        if(req.status() != null) branch.updateStatus(req.status());
         branchRepo.save(branch);
     }
 

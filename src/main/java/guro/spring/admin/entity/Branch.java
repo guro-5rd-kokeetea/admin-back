@@ -61,11 +61,16 @@ public class Branch {
         this.devicePw = "1234";
     }
 
-    // 지점 정보 수정(상태, 지점명, 연락처)
-    public void updateBranch(String name, String phone, BranchStatus status) {
-        this.status = status;
+    public void updateName(String name) {
         this.name = name;
+    }
+
+    public void updatePhone(String phone) {
         this.phone = phone;
+    }
+
+    public void updateStatus(BranchStatus status) {
+        this.status = status;
     }
 
     public Collection<? extends GrantedAuthority> getAuthorities() {
