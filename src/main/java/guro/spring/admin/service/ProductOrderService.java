@@ -302,9 +302,9 @@ public class ProductOrderService {
     /**
      * 특정 지점의 특정 월의 총 매출액을 조회합니다.
      *
-     * @param date   조회할 월 (년도와 월 정보 사용)
-     * @param branch 총 매출액을 조회할 지점
-     * @return 해당 월의 총 매출액 (Optional<Long>). 매출 정보가 없으면 0을 반환.
+     * @param date   매출을 조회할 월 (년도와 월 정보 사용)
+     * @param branch 매출을 조회할 지점
+     * @return 해당 월의 총 매출액을 long 값으로 반환
      */
     public long getTotalSalesForMonth(LocalDate date, Branch branch) {
         return productOrderRepo.getTotalSalesForMonth(date, branch).orElse(0L);

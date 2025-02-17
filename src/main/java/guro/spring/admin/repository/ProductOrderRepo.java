@@ -74,15 +74,17 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
     long getTotalCouponAmountForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
 
     /**
-     * 특정 지점에서 주어진 날짜의 월에 대한 총 매출액을 계산합니다.
+     * 특정 지점의 주어진 날짜가 속한 월에 대한 총 판매 금액을 계산합니다.
      *
-     * @param date   총 매출을 계산할 월을 포함하는 날짜.
-     * @param branch 총 매출을 계산할 지점.
-     * @return 지정된 월 및 지점에 대한 총 매출액을 나타내는 Long의 Optional.
-     *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
+     * 이 메서드는 주어진 날짜의 월과 연도에 해당하는 모든 주문의 총 판매 금액을 합산합니다.
+     * 
+     * @param date   총 판매 금액을 계산할 월을 포함하는 날짜
+     * @param branch 총 판매 금액을 계산할 지점
+     * @return 지정된 월 및 지점에 대한 총 판매 금액을 나타내는 Optional<Long>.
+     *         데이터가 없는 경우 Optional.empty()를 반환합니다.
      */
     @Query("""
-                SELECT SUM(p.billedAmount)
+                SELECT SUM(p.totalPrice)
                 FROM ProductOrder p
                 WHERE MONTH(p.date) = MONTH(:date)
                 AND YEAR(p.date) = YEAR(:date)

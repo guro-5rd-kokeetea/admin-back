@@ -33,6 +33,10 @@ public class BranchSalesService {
         Branch branch = branchService.findBranchIdOrException(branchId);
         long couponTotalAmount = productOrderService.getTotalCouponAmountForMonth(today, branch);
         long totalSales = productOrderService.getTotalSalesForMonth(today, branch);
+
+        if(totalSales == 0) {
+            return Map.of("withCouponSales", 0.0, "withoutCouponSales", 0.0);
+        }
         
         double withCouponSales = (double) couponTotalAmount / totalSales * 100;
         double withoutCouponSales = 100 - withCouponSales;
