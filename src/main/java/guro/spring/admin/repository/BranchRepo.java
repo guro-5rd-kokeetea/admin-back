@@ -3,6 +3,8 @@ package guro.spring.admin.repository;
 import guro.spring.admin.dto.repo.BranchRepoDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -65,7 +67,7 @@ public interface BranchRepo extends JpaRepository<Branch, Long> {
             FROM Branch b
             WHERE b.id = :id
             """)
-    BranchRepoDTO.BranchDetail findBranchDetailById(long id);
+    BranchRepoDTO.BranchDetail findBranchDetailById(@Param("id") long id);
 
     Optional<Branch> findByEmail(String email);
 }

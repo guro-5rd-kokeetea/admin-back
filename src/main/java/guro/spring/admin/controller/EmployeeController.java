@@ -55,7 +55,7 @@ public class EmployeeController {
      * }
      */
     @PatchMapping("/{employeeId}")
-    public ResponseEntity<?> updateEmployee(@PathVariable long employeeId, @RequestBody EmployeeUpdateReq req) {
+    public ResponseEntity<?> updateEmployee(@PathVariable("employeeId") long employeeId, @RequestBody EmployeeUpdateReq req) {
         emService.updateEmployee(employeeId, req);
         return ResponseEntity.ok().build();
     }
@@ -66,7 +66,7 @@ public class EmployeeController {
      * @param employeeId 직원 ID
      */
     @DeleteMapping("/{employeeId}")
-    public ResponseEntity<?> deleteEmployee(@PathVariable long employeeId) {
+    public ResponseEntity<?> deleteEmployee(@PathVariable("employeeId") long employeeId) {
         employeeService.deleteEmployee(employeeId);
         return ResponseEntity.ok().build();
     }
@@ -85,7 +85,7 @@ public class EmployeeController {
      */
     // TODO
     @PostMapping
-    public ResponseEntity<?> registerEmployee(@RequestParam long branchId, @Valid @RequestBody EmployeeRegisterReq req) {
+    public ResponseEntity<?> registerEmployee(@RequestParam("branchId") long branchId, @Valid @RequestBody EmployeeRegisterReq req) {
         emService.registerEmployee(branchId, req);
         return ResponseEntity.ok().build();
     }
@@ -103,7 +103,7 @@ public class EmployeeController {
      * }
      */
     @GetMapping("/{employeeId}")
-    public ResponseEntity<?> getEmployeeDetail(@PathVariable long employeeId) {
+    public ResponseEntity<?> getEmployeeDetail(@PathVariable("employeeId") long employeeId) {
         return ResponseEntity.ok(employeeService.getEmployeeDetail(employeeId));
     }
 }

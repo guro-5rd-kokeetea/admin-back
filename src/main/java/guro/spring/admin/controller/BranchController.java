@@ -57,7 +57,7 @@ public class BranchController {
      * }
      */
     @GetMapping("/{branchId}")
-    public ResponseEntity<?> getBranchDetail(@PathVariable long branchId) {
+    public ResponseEntity<?> getBranchDetail(@PathVariable("branchId") long branchId) {
         return ResponseEntity.ok(branchService.getBranchDetail(branchId));
     }
 
@@ -73,7 +73,7 @@ public class BranchController {
      * }
      */
     @PatchMapping("/{branchId}")
-    public ResponseEntity<?> updateBranch(@PathVariable long branchId, @RequestBody BranchUpdateReq req) {
+    public ResponseEntity<?> updateBranch(@PathVariable("branchId") long branchId, @RequestBody BranchUpdateReq req) {
         branchService.updateBranch(branchId, req);
         return ResponseEntity.ok().build();
     }

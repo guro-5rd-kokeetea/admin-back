@@ -50,7 +50,7 @@ public class OrderController {
      * @throws CustomException 주문을 찾을 수 없거나 기타 비즈니스 로직 오류 발생 시
      */
     @GetMapping("/detail/{orderId}")
-    public ResponseEntity<OrderDetailResp> getOrderDetail(@PathVariable long orderId) {
+    public ResponseEntity<OrderDetailResp> getOrderDetail(@PathVariable("orderId") long orderId) {
         return ResponseEntity.ok(productOrderService.getDetail(orderId));
     }
 
@@ -110,8 +110,8 @@ public class OrderController {
     public ResponseEntity<?> getOrdersByBranchId(
             @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable,
             @ModelAttribute @Valid BranchIdReq req,
-            @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate) {
+            @RequestParam("startDate") LocalDate startDate,
+            @RequestParam("endDate") LocalDate endDate) {
         return ResponseEntity.ok(boService.getOrdersFromConditions(pageable, req.branchId(), startDate, endDate));
     }
 
@@ -137,9 +137,9 @@ public class OrderController {
     @GetMapping("/all")
     public ResponseEntity<?> getOrdersByBranchName(
             @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable,
-            @RequestParam LocalDate startDate,
-            @RequestParam LocalDate endDate,
-            @RequestParam String branchName) {
+            @RequestParam("startDate") LocalDate startDate,
+            @RequestParam("endDate") LocalDate endDate,
+            @RequestParam("branchName") String branchName) {
         return ResponseEntity.ok(boService.getOrdersFromConditionsForAdmin(pageable, startDate, endDate, branchName));
     }
 }

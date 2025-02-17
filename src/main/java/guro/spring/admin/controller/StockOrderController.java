@@ -84,7 +84,7 @@ public class StockOrderController {
      * @param stockOrderId 발주 ID
      */
     @PostMapping("/{stockOrderId}/accept")
-    public ResponseEntity<?> acceptStockOrder(@PathVariable long stockOrderId) {
+    public ResponseEntity<?> acceptStockOrder(@PathVariable("stockOrderId") long stockOrderId) {
         somService.approveStockOrder(stockOrderId);
         return ResponseEntity.ok().build();
     }
@@ -96,14 +96,14 @@ public class StockOrderController {
      * @param stockOrderId 발주 ID
      */
     @PostMapping("/{stockOrderId}/deny")
-    public ResponseEntity<?> denyStockOrder(@PathVariable long stockOrderId) {
+    public ResponseEntity<?> denyStockOrder(@PathVariable("stockOrderId") long stockOrderId) {
         stockOrderService.rejectStockOrder(stockOrderId);
         return ResponseEntity.ok().build();
     }
 
     /**
      * 42. 특정 지점에서 발주 요청
-     * POST/api/stock-order?{param}
+     * POST/api/stock-orders?{param}
      * 
      * @param req 지점 ID를 포함하는 요청 객체
      * @RequestBody 발주 요청 정보
