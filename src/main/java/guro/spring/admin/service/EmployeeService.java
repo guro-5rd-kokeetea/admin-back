@@ -36,7 +36,7 @@ public class EmployeeService {
                         employee.getId(),
                         employee.getName(),
                         employee.getPhone(),
-                        employee.getPosition()
+                        employee.getPosition().getName()
                 )));
         return employees;
     }
@@ -75,7 +75,7 @@ public class EmployeeService {
         return new EmployeeResp.EmployeeDetailDTO(
                 employee.getName(),
                 employee.getPhone(),
-                employee.getPosition(),
+                employee.getPosition().getName(),
                 employee.getSalary()
         );
     }
