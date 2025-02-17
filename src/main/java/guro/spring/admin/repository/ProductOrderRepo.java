@@ -60,8 +60,8 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      *
      * @param date   쿠폰 사용 금액을 계산할 월을 포함하는 날짜
      * @param branch 쿠폰 사용 금액을 계산할 지점
-     * @return 지정된 월 및 지점에 대한 쿠폰 사용 금액 총합을 나타내는 Long의 Optional.
-     *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
+     * @return 지정된 월 및 지점에 대한 쿠폰 사용 금액 총합을 나타내는 long.
+     *         해당 월에 데이터가 없으면 0을 반환합니다.
      */
     @Query("""
                 SELECT COALESCE(SUM(p.coupon.product.price), 0)
