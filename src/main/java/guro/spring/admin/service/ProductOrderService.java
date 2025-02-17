@@ -289,14 +289,14 @@ public class ProductOrderService {
     }
 
     /**
-     * 특정 지점의 특정 월에 대한 쿠폰 사용률을 조회합니다.
+     * 특정 지점의 특정 월의 쿠폰 사용 금액을 조회합니다.
      *
-     * @param date   조회할 월 (년도와 월 정보 사용)
-     * @param branch 쿠폰 사용률을 조회할 지점
-     * @return 해당 월의 쿠폰 사용률 (Optional<Double>). 쿠폰 사용 정보가 없으면 0.0을 반환.
+     * @param date   쿠폰 사용 금액을 조회할 월(년도와 월 정보 사용)
+     * @param branch 쿠폰 사용 금액을 조회할 지점
+     * @return 해당 월의 총 쿠폰 사용 금액
      */
-    public double getCouponUsageRateForMonth(LocalDate date, Branch branch) {
-        return productOrderRepo.getCouponUsageRateForMonth(date, branch).orElse(0.0);
+    public long getTotalCouponAmountForMonth(LocalDate date, Branch branch) {
+        return productOrderRepo.getTotalCouponAmountForMonth(date, branch);
     }
 
     /**

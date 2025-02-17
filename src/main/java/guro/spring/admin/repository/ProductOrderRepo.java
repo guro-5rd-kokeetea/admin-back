@@ -56,24 +56,22 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
     Optional<Integer> getPeakTime();
 
     /**
-     * 특정 지점에서 주어진 날짜의 월에 대한 쿠폰 사용률을 계산합니다.
+     * 특정 지점에서 주어진 날짜의 월에 대한 쿠폰 사용 금액 총합을 계산합니다.
      *
-     * @param date   쿠폰 사용률을 계산할 월을 포함하는 날짜.
-     * @param branch 쿠폰 사용률을 계산할 지점.
-     * @return 지정된 월 및 지점에 대한 쿠폰 사용률(백분율)을 나타내는 Double의 Optional.
+     * @param date   쿠폰 사용 금액을 계산할 월을 포함하는 날짜
+     * @param branch 쿠폰 사용 금액을 계산할 지점
+     * @return 지정된 월 및 지점에 대한 쿠폰 사용 금액 총합을 나타내는 Long의 Optional.
      *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
      */
     @Query("""
-                SELECT CAST(
-                    COUNT(
-                        CASE WHEN p.coupon IS NOT NULL THEN 1 END
-                    ) AS double) / COUNT(p) * 100
+                SELECT COALESCE(SUM(p.couponAmount), 0)
                 FROM ProductOrder p
                 WHERE MONTH(p.date) = MONTH(:date)
                 AND YEAR(p.date) = YEAR(:date)
                 AND p.branch = :branch
+                AND p.coupon IS NOT NULL
             """)
-    Optional<Double> getCouponUsageRateForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
+    long getTotalCouponAmountForMonth(@Param("date") LocalDate date, @Param("branch") Branch branch);
 
     /**
      * 특정 지점에서 주어진 날짜의 월에 대한 총 매출액을 계산합니다.

@@ -31,10 +31,11 @@ public class BranchSalesService {
     public Map<String, Object> getSalesRatioWithAndWithoutCouponThisMonth(long branchId) {
         LocalDate today = LocalDate.now();
         Branch branch = branchService.findBranchIdOrException(branchId);
-        Double couponUsageRate = productOrderService.getCouponUsageRateForMonth(today, branch);
-        Long totalSales = productOrderService.getTotalSalesForMonth(today, branch);
-        double withCouponSales = totalSales * (1 - couponUsageRate / 100);
-        double withoutCouponSales = totalSales * (couponUsageRate / 100);
+        long couponTotalAmount = productOrderService.getTotalCouponAmountForMonth(today, branch);
+        long totalSales = productOrderService.getTotalSalesForMonth(today, branch);
+        
+        double withCouponSales = (double) couponTotalAmount / totalSales * 100;
+        double withoutCouponSales = 100 - withCouponSales;
         return Map.of("withCouponSales", withCouponSales, "withoutCouponSales", withoutCouponSales);
     }
 
