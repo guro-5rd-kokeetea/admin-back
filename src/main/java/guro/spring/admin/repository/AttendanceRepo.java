@@ -82,7 +82,8 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
     /**
      * 전체 근태 개수 조회 (오늘 전까지)
      */
-    long countByCheckInTimeBefore(LocalDate today);
+    @Query("SELECT COUNT(a) FROM Attendance a WHERE CAST(a.checkInTime as LocalDate) < :today")
+    long countByCheckInTimeBefore(@Param("today") LocalDate today);
 
     Optional<Attendance> findTopByEmployeeOrderById(Employee employee);
 }
