@@ -64,7 +64,7 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      *         해당 월에 데이터가 없거나 지점에 대한 데이터가 없으면 Optional.empty()를 반환합니다.
      */
     @Query("""
-                SELECT COALESCE(SUM(p.couponAmount), 0)
+                SELECT COALESCE(SUM(p.coupon.product.price), 0)
                 FROM ProductOrder p
                 WHERE MONTH(p.date) = MONTH(:date)
                 AND YEAR(p.date) = YEAR(:date)
