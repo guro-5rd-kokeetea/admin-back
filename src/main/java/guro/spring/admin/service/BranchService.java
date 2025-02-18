@@ -43,7 +43,7 @@ public class BranchService {
         Authentication auth = authenticationManager
                 .authenticate(new UsernamePasswordAuthenticationToken(email, password));
 
-        Branch branch = branchRepo.findById((Long) auth.getPrincipal())
+        Branch branch = branchRepo.findByEmail(auth.getName())
                 .orElseThrow(() -> new CustomException(ErrorEnum.BRANCH_NOT_FOUND));
 
         return LoginSuccessResp.builder()
