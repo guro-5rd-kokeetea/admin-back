@@ -72,7 +72,7 @@ public class OrderController {
      * @param req 지점 ID를 담은 요청 객체
      * @return Top 5 최고 판매 상품 목록을 담은 ResponseEntity (HTTP 상태 코드 200 OK)
      */
-    @GetMapping("/bestsellers/top5")
+    @GetMapping("/bestseller/top5")
     public ResponseEntity<?> getTop5BestsellersThisMonth(@ModelAttribute @Valid BranchIdReq req) {
         return ResponseEntity.ok(bbsService.getTop5BestsellersThisMonth(req.branchId()));
     }
@@ -82,7 +82,7 @@ public class OrderController {
      *
      * @return 이번 달 전체 지점의 베스트셀러 상품 5개 (판매량 내림차순)
      */
-    @GetMapping("/bestsellers/top5/all")
+    @GetMapping("/bestseller/top5/all")
     public ResponseEntity<?> getTop5BestsellersThisMonth() {
         return ResponseEntity.ok(productOrderService.getTop5BestsellersThisMonth());
     }
