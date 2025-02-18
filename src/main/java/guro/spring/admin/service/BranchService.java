@@ -18,6 +18,7 @@ import guro.spring.admin.exception.ErrorEnum;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ public class BranchService {
     private final BranchRepo branchRepo;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final PasswordEncoder passwordEncoder;
 
     /**
      * 주어진 이메일과 비밀번호를 사용하여 로그인합니다.
@@ -134,7 +136,7 @@ public class BranchService {
     public void registerBranch(BranchRegisterReq req) {
         Branch branch = Branch.builder()
                 .email(req.email())
-                .password(req.password())
+                .password(passwordEncoder.encode(req.password()))
                 .name(req.name())
                 .address(req.address())
                 .phone(req.phone())
