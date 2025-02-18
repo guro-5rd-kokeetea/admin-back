@@ -3,6 +3,7 @@ package guro.spring.admin.service;
 import guro.spring.admin.dto.resp.EmployeeResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Employee;
+import guro.spring.admin.entity.Position;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.EmployeeRepo;
@@ -109,5 +110,21 @@ public class EmployeeService {
         employee.updateSalary(employee.getSalary() - dailySalary);
 
         employeeRepo.save(employee);
+    }
+
+    public void updateName(Employee employee, String name) {
+        employee.updateName(name);
+    }
+
+    public void updatePhone(Employee employee, String phone) {
+        employee.updatePhone(phone);
+    }
+
+    public void updatePosition(Employee employee, Position position) {
+        employee.updatePosition(position);
+    }
+
+    public void updateCardUuid(Employee employee, String cardUuid) {
+        employee.updateCardUuid(cardUuid);
     }
 }

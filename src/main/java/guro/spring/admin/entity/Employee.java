@@ -33,11 +33,20 @@ public class Employee {
     private String cardUuid; // 카드 UUID
 
     // 직원 정보(이름, 연락처, 직책, 카드 UUID) 수정 메소드
-    public void updateEmployee(Position position, String name, String phone, String cardUuid) {
-        this.name = name;
-        this.phone = phone;
-        this.position = position;
-        this.cardUuid = cardUuid;
+    public void updateName(String newName) {
+        this.name = newName;
+    }
+
+    public void updatePhone(String newPhone) {
+        this.phone = newPhone;
+    }
+
+    public void updatePosition(Position newPosition) {
+        this.position = newPosition;
+    }
+
+    public void updateCardUuid(String newCardUuid) {
+        this.cardUuid = newCardUuid;
     }
 
     // 급여 업데이트

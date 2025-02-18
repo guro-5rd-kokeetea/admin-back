@@ -26,11 +26,21 @@ public class EmployeeManagementService {
         // 정보를 수정할 직원 조회(없으면 예외 발생)
         Employee employee = employeeService.findEmployeeById(id);
 
-        // 유효한 직급인지 확인
-        Position position = positionService.getPositionByName(req.position());
+        if(req.name() != null) {
+            employeeService.updateName(employee, req.name());
+        }
+        if (req.phone() != null) {
+            employeeService.updatePhone(employee, req.phone());
+        }
+        if (req.position() != null) {
+            Position position = positionService.getPositionByName(req.position());
+            employeeService.updatePosition(employee, position);
+        }
+        if (req.cardUuid() != null) {
+            employeeService.updateCardUuid(employee, req.cardUuid());
+        }
 
-        // 직원 정보 수정
-        employee.updateEmployee(position, req.name(), req.phone(), req.cardUuid());
+        employeeService.saveEntity(employee);
     }
 
     /**
