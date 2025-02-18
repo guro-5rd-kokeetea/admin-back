@@ -42,7 +42,7 @@ public class AttendanceController {
      */
     @GetMapping
     public ResponseEntity<?> getAttendances(
-            @RequestParam long employeeId,
+            @RequestParam(name = "employeeId") long employeeId,
             @PageableDefault(size = 10, page = 0, sort = "checkInTime", direction = Sort.Direction.DESC) Pageable pageable) {
         Employee employee = employeeService.getById(employeeId);
         return ResponseEntity.ok(attendanceService.getEmployeeAttendance(employee, pageable));
