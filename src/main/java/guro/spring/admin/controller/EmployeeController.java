@@ -37,7 +37,7 @@ public class EmployeeController {
      * }
      */
     @GetMapping
-    public ResponseEntity<?> getEmployeesByBranchId(@RequestParam(name = "branchId") long branchId) {
+    public ResponseEntity<?> getEmployeesByBranchId(@RequestParam("branchId") long branchId) {
         Branch branch = branchService.findBranchIdOrException(branchId);
         return ResponseEntity.ok(employeeService.getEmployeesByBranch(branch));
     }
