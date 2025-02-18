@@ -16,7 +16,7 @@ public class Attendance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id; // 기본 키
 
-    @Column(nullable = true)
+    @Column(nullable = false)
     private LocalDateTime checkInTime; // 출근 시간
 
     @Column(nullable = true)

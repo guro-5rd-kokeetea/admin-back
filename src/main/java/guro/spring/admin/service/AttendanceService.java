@@ -10,8 +10,6 @@ import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.AttendanceRepo;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,8 +29,8 @@ public class AttendanceService {
      * 특정 직원의 전체 근태 내역 조회 (페이지네이션 적용, 지점만 가능)
      */
     @Transactional(readOnly = true)
-    public Page<AttendanceRepoDTO.AttendanceResp> getEmployeeAttendance(Employee employee, Pageable pageable) {
-        return attendanceRepo.findByEmployee(employee, pageable);
+    public List<AttendanceRepoDTO.AttendanceResp> getEmployeeAttendance(Employee employee) {
+        return attendanceRepo.findByEmployee(employee);
     }
 
     /**
