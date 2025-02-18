@@ -19,11 +19,10 @@ public class CallService {
     }
 
     /**
-     * 비동기적으로 호출 메시지를 가져옵니다.
-     * 메시지가 설정될 때까지 1초 간격으로 대기합니다.
-     * 메시지가 설정되면 메시지를 반환하고, 메시지를 빈 문자열로 초기화합니다.
-     *
-     * @return 설정된 메시지를 포함하는 CompletableFuture 객체
+     * 비동기적으로 call 객체에서 메시지를 가져옵니다.
+     * 현재 메시지가 비어 있는 경우 메시지가 사용 가능할 때까지 대기합니다.
+     * 
+     * @return 가져온 메시지를 포함하는 CompletableFuture.
      */
     @Async
     public synchronized CompletableFuture<String> getMessage() {
