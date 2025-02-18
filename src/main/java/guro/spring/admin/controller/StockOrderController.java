@@ -47,7 +47,7 @@ public class StockOrderController {
     @GetMapping
     public ResponseEntity<?> getStockOrders(
             @RequestParam(value = "branchId", required = true) long branchId,
-            @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(size = 10, page = 0, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(orderManagementService.getStockOrders(branchId, pageable));
     }
 
@@ -73,7 +73,7 @@ public class StockOrderController {
      */
     @GetMapping("/all")
     public ResponseEntity<?> getStockOrdersAll(
-            @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable) {
+            @PageableDefault(size = 10, page = 0, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         return ResponseEntity.ok(stockOrderService.getStockOrders(null, pageable));
     }
 
@@ -115,7 +115,7 @@ public class StockOrderController {
     @PostMapping
     public ResponseEntity<?> RequestStockOrder(
             @ModelAttribute @Valid BranchIdReq req,
-            @Valid StockOrderReq stockOrderReq) {
+            @RequestBody @Valid StockOrderReq stockOrderReq) {
         sopService.requestStockOrder(req.branchId(), stockOrderReq);
         return ResponseEntity.ok().build();
     }
