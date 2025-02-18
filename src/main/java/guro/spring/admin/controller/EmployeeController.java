@@ -37,7 +37,7 @@ public class EmployeeController {
      * }
      */
     @GetMapping
-    public ResponseEntity<?> getEmployeesByBranchId(@RequestParam long branchId) {
+    public ResponseEntity<?> getEmployeesByBranchId(@RequestParam(name = "branchId") long branchId) {
         Branch branch = branchService.findBranchIdOrException(branchId);
         return ResponseEntity.ok(employeeService.getEmployeesByBranch(branch));
     }
@@ -83,7 +83,6 @@ public class EmployeeController {
      *     card_uuid: 직원 카드 UUID
      * }
      */
-    // TODO
     @PostMapping
     public ResponseEntity<?> registerEmployee(@RequestParam("branchId") long branchId, @Valid @RequestBody EmployeeRegisterReq req) {
         emService.registerEmployee(branchId, req);

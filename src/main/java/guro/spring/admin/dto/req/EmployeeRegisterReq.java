@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public record EmployeeRegisterReq(
         @NotBlank(message = "직책을 입력해주세요.")
-        Position position, // 직책
+        String position, // 직책
         @NotBlank(message = "이름을 입력해주세요.")
         String name, // 이름
         @NotBlank(message = "전화번호를 입력해주세요.")
