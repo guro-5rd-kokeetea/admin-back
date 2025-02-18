@@ -15,6 +15,7 @@ public class CallService {
 
     public void newCall(String message) {
         call.setMessage(message);
+        notifyAll();
     }
 
     /**
@@ -29,7 +30,7 @@ public class CallService {
         while (true) {
             if (call.getMessage().isEmpty()) {
                 try {
-                    Thread.sleep(1000);
+                    wait();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
