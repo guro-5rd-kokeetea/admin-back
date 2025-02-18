@@ -1,8 +1,6 @@
 package guro.spring.admin.repository;
 
 import guro.spring.admin.entity.Employee;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import guro.spring.admin.dto.repo.AttendanceRepoDTO;
@@ -18,7 +16,7 @@ import java.util.Optional;
 public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
 
     /**
-     * 특정 직원의 근태 내역 조회 (페이지네이션 적용)
+     * 특정 직원의 근태 내역 조회
      */
 
     /*
@@ -41,7 +39,7 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
                 FROM Attendance a
                 WHERE a.employee = :employee
             """)
-    Page<AttendanceRepoDTO.AttendanceResp> findByEmployee(@Param("employee") Employee employee, Pageable pageable);
+    List<AttendanceRepoDTO.AttendanceResp> findByEmployee(@Param("employee") Employee employee);
 
     /**
      * 특정 직원의 특정 날짜의 근태 내역 조회
