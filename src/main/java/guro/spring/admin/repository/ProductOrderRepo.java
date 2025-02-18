@@ -150,7 +150,7 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
      * 특정 지점의 분기별 재료 사용량 통계를 조회합니다.
      * 
      * 이 메서드는 JPQL을 사용하여 다음 작업을 수행합니다:
-     * - 올해의 주문 데이터에서 각 분기별 재료 사용량을 계산
+     * - 작년의 주문 데이터에서 각 분기별 재료 사용량을 계산
      * - 각 달을 Q1(1-3월), Q2(4-6월), Q3(7-9월), Q4(10-12월)로 분류
      * - 레시피 정보를 기반으로 각 주문에 사용된 재료량 계산 (주문수량 * 레시피당 재료량)
      *
@@ -175,7 +175,7 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
             JOIN po.pods pod
             JOIN Recipe r ON r.product = pod.product
             JOIN r.ingredient i
-            WHERE YEAR(po.date) = YEAR(CURRENT_DATE)
+            WHERE YEAR(po.date) = YEAR(CURRENT_DATE) - 1
             AND po.branch = :branch
             GROUP BY
                 i.name,
