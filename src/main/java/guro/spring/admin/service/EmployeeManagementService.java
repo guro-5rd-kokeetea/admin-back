@@ -1,5 +1,6 @@
 package guro.spring.admin.service;
 
+import guro.spring.admin.entity.Position;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,10 +27,10 @@ public class EmployeeManagementService {
         Employee employee = employeeService.findEmployeeById(id);
 
         // 유효한 직급인지 확인
-        positionService.getPositionByName(req.position().getName());
+        Position position = positionService.getPositionByName(req.position());
 
         // 직원 정보 수정
-        employee.updateEmployee(req.position(), req.name(), req.phone(), req.cardUuid());
+        employee.updateEmployee(position, req.name(), req.phone(), req.cardUuid());
     }
 
     /**
@@ -40,14 +41,14 @@ public class EmployeeManagementService {
     public void registerEmployee(Long branchId, EmployeeRegisterReq req) {
         Branch branch = branchService.findBranchIdOrException(branchId);
         // 유효한 직급인지 확인하고 등록할 직책명 저장
-        positionService.getPositionByName(req.position().getName());
+        Position position = positionService.getPositionByName(req.position());
 
         // 새 직원 등록
         Employee newEmployee = Employee.builder()
                 .name(req.name())
                 .phone(req.phone())
                 .branch(branch)
-                .position(req.position())
+                .position(position)
                 .cardUuid(req.cardUuid())
                 .build();
 
