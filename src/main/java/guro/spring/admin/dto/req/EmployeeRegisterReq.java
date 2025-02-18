@@ -1,7 +1,6 @@
 package guro.spring.admin.dto.req;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import guro.spring.admin.entity.Position;
 import jakarta.validation.constraints.NotBlank;
 
 public record EmployeeRegisterReq(
