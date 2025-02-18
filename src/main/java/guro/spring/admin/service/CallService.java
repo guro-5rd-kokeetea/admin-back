@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 public class CallService {
     private final Call call;
 
-    public void newCall(String message) {
+    public synchronized void newCall(String message) {
         call.setMessage(message);
         notifyAll();
     }
@@ -26,7 +26,7 @@ public class CallService {
      * @return 설정된 메시지를 포함하는 CompletableFuture 객체
      */
     @Async
-    public CompletableFuture<String> getMessage() {
+    public synchronized CompletableFuture<String> getMessage() {
         while (true) {
             if (call.getMessage().isEmpty()) {
                 try {
