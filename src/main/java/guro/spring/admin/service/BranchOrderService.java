@@ -1,11 +1,14 @@
 package guro.spring.admin.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import guro.spring.admin.dto.resp.OrderResponse;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.ProductOrder;
 import guro.spring.admin.exception.CustomException;
@@ -27,14 +30,15 @@ public class BranchOrderService {
      * @param branchId  조회할 지점의 ID
      * @param startDate 조회 시작 날짜 (null 가능)
      * @param endDate   조회 종료 날짜 (null 가능)
-     * @return 지점의 주문 내역을 담은 Page 객체
+     * @return 필터링된 주문 내역을 담은 OrderResponse 객체
      * @throws CustomException 주어진 ID의 지점이 존재하지 않을 경우 ErrorEnum.BRANCH_NOT_FOUND와 함께
      *                         발생
      */
-    public Page<ProductOrder> getOrdersFromConditions(
+    public OrderResponse getOrdersFromConditions(
             Pageable pageable, long branchId, LocalDate startDate, LocalDate endDate) {
         Branch branch = branchService.findBranchIdOrException(branchId);
-        return productOrderService.getOrders(pageable, branch, startDate, endDate);
+        Page<ProductOrder> productOrders = productOrderService.getOrders(pageable, branch, startDate, endDate);
+        return convertProductOrdersToResponse(productOrders);
     }
 
     /**
@@ -46,13 +50,9 @@ public class BranchOrderService {
      * @param startDate  조회 시작 날짜 (null 가능)
      * @param endDate    조회 종료 날짜 (null 가능)
      * @param branchName 조회할 지점명 (null 가능)
-     * @return 필터링된 주문 내역을 담은 Page 객체
-     *         - 지점명이 존재하는 경우: 해당 지점의 주문만 반환
-     *         - 지점명이 없는 경우: 전체 지점의 주문 반환
-     *         - 날짜 범위가 지정된 경우: 해당 기간의 주문만 반환
-     *         - 날짜 범위가 없는 경우: 전체 기간의 주문 반환
+     * @return 필터링된 주문 내역을 담은 OrderResponse 객체
      */
-    public Page<ProductOrder> getOrdersFromConditionsForAdmin(
+    public OrderResponse getOrdersFromConditionsForAdmin(
             Pageable pageable, LocalDate startDate, LocalDate endDate, String branchName) {
         Branch branch = branchService.getBranchByName(branchName);
         Page<ProductOrder> orders;
@@ -67,6 +67,23 @@ public class BranchOrderService {
                 orders = productOrderService.getOrdersBetweenDates(pageable, startDate, endDate);
             }
         }
-        return orders;
+        return convertProductOrdersToResponse(orders);
+    }
+
+    public OrderResponse convertProductOrdersToResponse(Page<ProductOrder> page) {
+        List<ProductOrder> productOrders = page.getContent();
+        List<OrderResponse.Orders> orderList = new ArrayList<>();
+        for(ProductOrder productOrder : productOrders) {
+            OrderResponse.Orders order = OrderResponse.Orders.builder()
+                .id(productOrder.getId())
+                .date(productOrder.getDate())
+                .price(productOrder.getBilledAmount())
+                .build();
+            orderList.add(order);
+        }
+        return OrderResponse.builder()
+            .orders(orderList)
+            .totalPage(page.getTotalPages())
+            .build();
     }
 }
