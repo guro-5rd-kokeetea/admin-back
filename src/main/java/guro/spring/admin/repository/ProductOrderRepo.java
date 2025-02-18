@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,13 +31,13 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
 
     public Page<ProductOrder> findAllByBranch(Branch branch, Pageable pageable);
 
-    public Page<ProductOrder> findAllByBranchAndDateBetween(Branch branch, LocalDate startDate, LocalDate endDate,
+    public Page<ProductOrder> findAllByBranchAndDateBetween(Branch branch, LocalDateTime startDate, LocalDateTime endDate,
             Pageable pageable);
 
     @SuppressWarnings("null")
     public Page<ProductOrder> findAll(Pageable pageable);
 
-    public Page<ProductOrder> findAllByDateBetween(LocalDate startDate, LocalDate endDate, Pageable pageable);
+    public Page<ProductOrder> findAllByDateBetween(LocalDateTime startDate, LocalDateTime endDate, Pageable pageable);
 
     /**
      * 주문량이 가장 많은 시간대(피크 타임)를 조회합니다.

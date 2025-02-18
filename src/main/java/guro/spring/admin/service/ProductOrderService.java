@@ -1,6 +1,7 @@
 package guro.spring.admin.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -207,7 +208,9 @@ public class ProductOrderService {
      */
     public Page<ProductOrder> getOrdersFromBranchBetweenDates(
             Pageable pageable, Branch branch, LocalDate startDate, LocalDate endDate) {
-        return productOrderRepo.findAllByBranchAndDateBetween(branch, startDate, endDate, pageable);
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
+        return productOrderRepo.findAllByBranchAndDateBetween(branch, startDateTime, endDateTime, pageable);
     }
 
     /**
@@ -230,7 +233,9 @@ public class ProductOrderService {
      */
     public Page<ProductOrder> getOrdersBetweenDates(
             Pageable pageable, LocalDate startDate, LocalDate endDate) {
-        return productOrderRepo.findAllByDateBetween(startDate, endDate, pageable);
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atTime(23, 59, 59);
+        return productOrderRepo.findAllByDateBetween(startDateTime, endDateTime, pageable);
     }
 
     /**
