@@ -7,6 +7,7 @@ import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
 import guro.spring.admin.dto.resp.LoginSuccessResp;
 import guro.spring.admin.entity.Branch;
+import guro.spring.admin.enums.Authority;
 import guro.spring.admin.enums.BranchStatus;
 import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.repository.BranchRepo;
@@ -84,7 +85,7 @@ public class BranchService {
      * @return 전체 지점 수
      */
     public long getAllBranchCount() {
-        return branchRepo.count();
+        return branchRepo.countByAuthority(Authority.USER);
     }
 
     /**
@@ -146,6 +147,6 @@ public class BranchService {
     }
 
     public Branch getBranchByName(String branchName) {
-        return branchRepo.findByName(branchName).orElse(null);
+        return branchRepo.findByNameAndAuthority(branchName, Authority.USER).orElse(null);
     }
 }

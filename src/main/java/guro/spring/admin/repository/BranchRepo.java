@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 import guro.spring.admin.entity.Branch;
+import guro.spring.admin.enums.Authority;
 import guro.spring.admin.dto.repo.BranchRepoDTO.BranchAndTotalSales;
 
 public interface BranchRepo extends JpaRepository<Branch, Long> {
@@ -33,18 +34,19 @@ public interface BranchRepo extends JpaRepository<Branch, Long> {
         JOIN b.productOrders po 
         WHERE MONTH(po.date) = MONTH(CURRENT_DATE)
         AND YEAR(po.date) = YEAR(CURRENT_DATE)
+        AND b.authority = Authority.USER
         GROUP BY b.name
         ORDER BY SUM(po.billedAmount) DESC 
         LIMIT 10
         """)
     List<BranchAndTotalSales> findTop10ByOrderByBilledAmountDesc();
 
-    Optional<Branch> findByName(String name);
+    Optional<Branch> findByNameAndAuthority(String name, Authority authority);
 
     /**
      * 전체 지점 수 조회 (본사 전용)
      */
-    long count();
+    long countByAuthority(Authority authority);
 
     /**
      * 전체 지점 조회 (본사 전용)
@@ -54,6 +56,7 @@ public interface BranchRepo extends JpaRepository<Branch, Long> {
             b.id ,b.name, b.email, b.address, b.phone
         )
         FROM Branch b
+        WHERE b.authority = Authority.USER
        """)
     List<BranchRepoDTO.BranchInfo> findAllBranches();
 
