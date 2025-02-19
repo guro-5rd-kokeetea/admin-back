@@ -1,6 +1,9 @@
 package guro.spring.admin.repository;
 
 import guro.spring.admin.entity.Employee;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import guro.spring.admin.dto.repo.AttendanceRepoDTO;
@@ -34,12 +37,13 @@ public interface AttendanceRepo extends JpaRepository<Attendance, Long> {
             FROM Attendance a
             WHERE a.employee = :employee
             ORDER BY a.checkInTime DESC
-            """, countQuery = """
+            """, 
+            countQuery = """
                 SELECT COUNT(a)
                 FROM Attendance a
                 WHERE a.employee = :employee
             """)
-    List<AttendanceRepoDTO.AttendanceResp> findByEmployee(@Param("employee") Employee employee);
+    Page<AttendanceRepoDTO.AttendanceResp> findByEmployee(@Param("employee") Employee employee, Pageable pageable);
 
     /**
      * 특정 직원의 특정 날짜의 근태 내역 조회

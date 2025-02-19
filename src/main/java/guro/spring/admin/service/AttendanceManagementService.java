@@ -1,9 +1,13 @@
 package guro.spring.admin.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import guro.spring.admin.dto.repo.AttendanceRepoDTO.AttendanceResp;
 import guro.spring.admin.dto.req.AttendanceUpdateReq;
+import guro.spring.admin.dto.resp.AttendanceSummaryDto;
 import guro.spring.admin.entity.Attendance;
 import guro.spring.admin.entity.Employee;
 import guro.spring.admin.enums.AttendanceStatus;
@@ -41,7 +45,6 @@ public class AttendanceManagementService {
             deductSalaryForAbsence(employee);
         }
     }
-    
 
     /**
      * 직원이 결근한 경우 급여를 차감합니다.
@@ -55,8 +58,21 @@ public class AttendanceManagementService {
     @Transactional
     private void deductSalaryForAbsence(Employee employee) {
         Attendance attendance = attendanceService.findLatestAttendanceByEmployee(employee);
-        if(attendance.getStatus().equals(AttendanceStatus.결근)) {
+        if (attendance.getStatus().equals(AttendanceStatus.결근)) {
             employeeService.deductDailySalary(employee);
         }
-    } 
+    }
+
+    /**
+     * 주어진 직원의 근태 요약 정보를 반환합니다.
+     *
+     * @param employeeId 근태 요약 정보를 조회할 직원의 ID
+     * @param pageable   페이지 정보 (페이지 번호, 페이지 크기 등)
+     * @return 직원의 근태 요약 정보를 담은 AttendanceSummaryDto 객체
+     */
+    public AttendanceSummaryDto workingFunction(long employeeId, Pageable pageable) {
+        Employee employee = employeeService.getById(employeeId);
+        Page<AttendanceResp> attendances = attendanceService.getEmployeeAttendance(employee, pageable);
+        return new AttendanceSummaryDto(attendances.getContent(), attendances.getTotalPages());
+    }
 }

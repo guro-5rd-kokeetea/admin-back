@@ -7,6 +7,9 @@ import guro.spring.admin.service.AttendanceService;
 import guro.spring.admin.service.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,9 +42,10 @@ public class AttendanceController {
      */
     @GetMapping
     public ResponseEntity<?> getAttendances(
-            @RequestParam(name = "employeeId") long employeeId) {
+            @RequestParam(name = "employeeId") long employeeId,
+            @PageableDefault Pageable pageable) {
         Employee employee = employeeService.getById(employeeId);
-        return ResponseEntity.ok(attendanceService.getEmployeeAttendance(employee));
+        return ResponseEntity.ok(attendanceService.getEmployeeAttendance(employee, pageable));
     }
 
     /**
