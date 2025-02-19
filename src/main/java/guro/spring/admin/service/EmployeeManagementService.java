@@ -1,11 +1,15 @@
 package guro.spring.admin.service;
 
 import guro.spring.admin.entity.Position;
+
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import guro.spring.admin.dto.req.EmployeeRegisterReq;
 import guro.spring.admin.dto.req.EmployeeUpdateReq;
+import guro.spring.admin.dto.resp.EmployeeResp;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Employee;
 import lombok.RequiredArgsConstructor;
@@ -64,5 +68,10 @@ public class EmployeeManagementService {
 
         // 새 직원 저장
         employeeService.saveEntity(newEmployee);
+    }
+
+    public List<EmployeeResp> getEmployeesByBranch(long branchId) {
+        Branch branch = branchService.findBranchIdOrException(branchId);
+        return employeeService.getEmployeesByBranch(branch);
     }
 }

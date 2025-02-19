@@ -2,8 +2,6 @@ package guro.spring.admin.controller;
 
 import guro.spring.admin.dto.req.EmployeeRegisterReq;
 import guro.spring.admin.dto.req.EmployeeUpdateReq;
-import guro.spring.admin.entity.Branch;
-import guro.spring.admin.service.BranchService;
 import guro.spring.admin.service.EmployeeService;
 import guro.spring.admin.service.EmployeeManagementService;
 import jakarta.validation.Valid;
@@ -16,7 +14,6 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/employees")
 public class EmployeeController {
     private final EmployeeService employeeService;
-    private final BranchService branchService;
     private final EmployeeManagementService emService;
 
     /**
@@ -37,9 +34,8 @@ public class EmployeeController {
      * }
      */
     @GetMapping
-    public ResponseEntity<?> getEmployeesByBranchId(@RequestParam("branchId") long branchId) {
-        Branch branch = branchService.findBranchIdOrException(branchId);
-        return ResponseEntity.ok(employeeService.getEmployeesByBranch(branch));
+    public ResponseEntity<?> getEmployeesByBranchId(@RequestParam(name = "branchId") long branchId) {
+        return ResponseEntity.ok(emService.getEmployeesByBranch(branchId));
     }
 
     /**
