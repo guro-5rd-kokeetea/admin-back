@@ -5,6 +5,9 @@ import guro.spring.admin.exception.CustomException;
 import guro.spring.admin.exception.ErrorEnum;
 import guro.spring.admin.repository.IngredientRepo;
 import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,5 +24,9 @@ public class IngredientService {
     public Ingredient findIngredientIdOrException(Long id) {
         return ingredientRepo.findById(id)
                 .orElseThrow(() -> new CustomException(ErrorEnum.INGREDIENT_NOT_FOUND));
+    }
+
+    public List<Ingredient> findAllIngredients() {
+        return ingredientRepo.findAll();
     }
 }

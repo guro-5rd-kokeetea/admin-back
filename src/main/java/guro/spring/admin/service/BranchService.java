@@ -134,7 +134,7 @@ public class BranchService {
      * @param req 등록할 지점 정보
      */
     @Transactional
-    public void registerBranch(BranchRegisterReq req) {
+    public Branch registerBranch(BranchRegisterReq req) {
         Branch branch = Branch.builder()
                 .email(req.email())
                 .password(passwordEncoder.encode(req.password()))
@@ -143,7 +143,7 @@ public class BranchService {
                 .phone(req.phone())
                 .status(BranchStatus.영업)
                 .build();
-        branchRepo.save(branch);
+        return branchRepo.save(branch);
     }
 
     public Branch getBranchByName(String branchName) {

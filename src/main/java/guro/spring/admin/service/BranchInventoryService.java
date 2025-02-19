@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -56,5 +57,19 @@ public class BranchInventoryService {
                     .build();
             branchInventoryRepo.save(newInventory);
         }
+    }
+
+    @Transactional
+    public void initializeBranchInventories(Branch branch, List<Ingredient> ingredients) {
+        List<BranchInventory> branchInventories = new ArrayList<>();
+        for (Ingredient ingredient : ingredients) {
+            BranchInventory branchInventory = BranchInventory.builder()
+                    .branch(branch)
+                    .ingredient(ingredient)
+                    .quantity(0)
+                    .build();
+            branchInventories.add(branchInventory);
+        }
+        branchInventoryRepo.saveAll(branchInventories);
     }
 }

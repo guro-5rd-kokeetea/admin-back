@@ -2,6 +2,7 @@ package guro.spring.admin.controller;
 
 import guro.spring.admin.dto.req.BranchRegisterReq;
 import guro.spring.admin.dto.req.BranchUpdateReq;
+import guro.spring.admin.service.BranchManagementService;
 import guro.spring.admin.service.BranchService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/branches")
 public class BranchController {
     private final BranchService branchService;
+    private final BranchManagementService bmService;
 
     /**
      * 5. 전체 지점 수
@@ -92,7 +94,7 @@ public class BranchController {
      */
     @PostMapping
     public ResponseEntity<?> registerBranch(@RequestBody @Valid BranchRegisterReq req) {
-        branchService.registerBranch(req);
+        bmService.newBranch(req);
         return ResponseEntity.ok().build();
     }
 
