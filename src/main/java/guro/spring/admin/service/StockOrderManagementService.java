@@ -17,7 +17,7 @@ public class StockOrderManagementService {
      */
     @Transactional
     public void approveStockOrder(Long id) {
-        StockOrder stockOrder = stockOrderService.findById(id);
+        StockOrder stockOrder = stockOrderService.getStockOrderById(id);
         stockOrderService.approveStockOrder(stockOrder);
         // 재고 업데이트
         biService.updateBranchInventory(stockOrder);

@@ -46,16 +46,13 @@ public class StockOrderService {
         stockOrderRepo.save(stockOrder);
     }
 
-    
-
     /**
      * 16번
      * 발주 반려 (본사만 가능)
      */
     @Transactional
     public void rejectStockOrder(Long id) {
-        StockOrder stockOrder = stockOrderRepo.findById(id)
-                .orElseThrow(() -> new CustomException(ErrorEnum.STOCK_ORDER_NOT_FOUND));
+        StockOrder stockOrder = getStockOrderById(id);
 
         if (stockOrder.getStockOrderStatus() != StockOrderStatus.대기) { // 발주 상태가 대기일 때만 반려 가능
             throw new CustomException(ErrorEnum.INVALID_STOCK_ORDER_STATUS);
@@ -63,12 +60,6 @@ public class StockOrderService {
 
         stockOrder.updateStatus(StockOrderStatus.반려);
         stockOrderRepo.save(stockOrder);
-    }
-
-
-    public StockOrder findById(Long id) {
-        return stockOrderRepo.findById(id)
-                .orElseThrow(() -> new CustomException(ErrorEnum.STOCK_ORDER_NOT_FOUND));
     }
 
     @Transactional
@@ -79,5 +70,16 @@ public class StockOrderService {
 
         stockOrder.updateStatus(StockOrderStatus.승인);
         stockOrderRepo.save(stockOrder);
+    }
+
+    public StockOrder getStockOrderById(long id) {
+        return stockOrderRepo.findById(id)
+                .orElseThrow(() -> new CustomException(ErrorEnum.STOCK_ORDER_NOT_FOUND));
+    }
+
+    @Transactional
+    public void deleteStockOrderById(long id) {
+        StockOrder stockOrder = getStockOrderById(id);
+        stockOrderRepo.delete(stockOrder);
     }
 }

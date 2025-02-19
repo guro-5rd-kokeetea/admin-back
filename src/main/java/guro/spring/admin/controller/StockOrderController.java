@@ -119,4 +119,10 @@ public class StockOrderController {
         sopService.requestStockOrder(req.branchId(), stockOrderReq);
         return ResponseEntity.ok().build();
     }
+
+    @DeleteMapping("/{stockOrderId}")
+    public ResponseEntity<?> deleteStockOrder(@PathVariable("stockOrderId") long stockOrderId) {
+        stockOrderService.deleteStockOrderById(stockOrderId);
+        return ResponseEntity.ok().build();
+    }
 }
