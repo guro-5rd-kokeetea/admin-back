@@ -38,4 +38,5 @@ out/
 
 ### 기타 ###
 application-*.properties
+!application-product.properties
 gradle.properties
