@@ -70,7 +70,7 @@ public class AttendanceManagementService {
      * @param pageable   페이지 정보 (페이지 번호, 페이지 크기 등)
      * @return 직원의 근태 요약 정보를 담은 AttendanceSummaryDto 객체
      */
-    public AttendanceSummaryDto workingFunction(long employeeId, Pageable pageable) {
+    public AttendanceSummaryDto getAttendanceSummaryByEmployee(long employeeId, Pageable pageable) {
         Employee employee = employeeService.getById(employeeId);
         Page<AttendanceResp> attendances = attendanceService.getEmployeeAttendance(employee, pageable);
         return new AttendanceSummaryDto(attendances.getContent(), attendances.getTotalPages());

@@ -1,10 +1,8 @@
 package guro.spring.admin.controller;
 
 import guro.spring.admin.dto.req.AttendanceUpdateReq;
-import guro.spring.admin.entity.Employee;
 import guro.spring.admin.service.AttendanceManagementService;
 import guro.spring.admin.service.AttendanceService;
-import guro.spring.admin.service.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -23,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/attendances")
 public class AttendanceController {
     private final AttendanceService attendanceService;
-    private final EmployeeService employeeService;
     private final AttendanceManagementService attendanceManagementService;
 
     /**
@@ -44,8 +41,7 @@ public class AttendanceController {
     public ResponseEntity<?> getAttendances(
             @RequestParam(name = "employeeId") long employeeId,
             @PageableDefault Pageable pageable) {
-        Employee employee = employeeService.getById(employeeId);
-        return ResponseEntity.ok(attendanceService.getEmployeeAttendance(employee, pageable));
+        return ResponseEntity.ok(attendanceManagementService.getAttendanceSummaryByEmployee(employeeId, pageable));
     }
 
     /**
