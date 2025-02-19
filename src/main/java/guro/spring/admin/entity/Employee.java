@@ -1,5 +1,8 @@
 package guro.spring.admin.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -31,6 +34,9 @@ public class Employee {
 
     @Column(nullable = false)
     private String cardUuid; // 카드 UUID
+
+    @OneToMany(mappedBy = "employee", cascade = CascadeType.REMOVE)
+    private List<Attendance> attendances = new ArrayList<>(); // 출퇴근 기록
 
     // 직원 정보(이름, 연락처, 직책, 카드 UUID) 수정 메소드
     public void updateName(String newName) {
