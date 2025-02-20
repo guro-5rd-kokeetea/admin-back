@@ -188,4 +188,37 @@ public interface ProductOrderRepo extends JpaRepository<ProductOrder, Long> {
             """)
     List<ProductOrderRepoDTO.QuarterlyIngredientUsageStats> findQuarterlyIngredientUsageStatsFromBranch(
             @Param("branch") Branch branch);
+
+    /**
+     * 전체 주문 데이터에서 주어진 날짜의 월에 대한 쿠폰 사용 금액 총합을 계산합니다.
+     *
+     * @param date   쿠폰 사용 금액을 계산할 월을 포함하는 날짜
+     * @return 지정된 월 및 지점에 대한 쿠폰 사용 금액 총합을 나타내는 long.
+     *         해당 월에 데이터가 없으면 0을 반환합니다.
+     */
+    @Query("""
+                SELECT COALESCE(SUM(p.coupon.product.price), 0)
+                FROM ProductOrder p
+                WHERE MONTH(p.date) = MONTH(:date)
+                AND YEAR(p.date) = YEAR(:date)
+                AND p.coupon IS NOT NULL
+            """)
+    long getTotalCouponAmountForMonthAll(@Param("date") LocalDate date);
+
+    /**
+     * 전체 주문 데이터에서 주어진 날짜가 속한 월에 대한 총 판매 금액을 계산합니다.
+     *
+     * 이 메서드는 주어진 날짜의 월과 연도에 해당하는 모든 주문의 총 판매 금액을 합산합니다.
+     *
+     * @param date   총 판매 금액을 계산할 월을 포함하는 날짜
+     * @return 지정된 월 및 지점에 대한 총 판매 금액을 나타내는 Optional<Long>.
+     *         데이터가 없는 경우 Optional.empty()를 반환합니다.
+     */
+    @Query("""
+                SELECT SUM(p.totalPrice)
+                FROM ProductOrder p
+                WHERE MONTH(p.date) = MONTH(:date)
+                AND YEAR(p.date) = YEAR(:date)
+            """)
+    Optional<Long> getTotalSalesForMonthAll(@Param("date") LocalDate date);
 }

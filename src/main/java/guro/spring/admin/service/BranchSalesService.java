@@ -53,7 +53,7 @@ public class BranchSalesService {
     public List<Long> getSalesTrend7Days(long branchId) {
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
+        for (int i = 6; i >= 0; i--) {
             LocalDate date = LocalDate.now().minusDays(i);
             long totalSales = productOrderService.getDayTotalSalesFromBranch(branch, date);
             salesList.add(totalSales);
@@ -146,7 +146,7 @@ public class BranchSalesService {
         LocalDate today = LocalDate.now();
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Double> growthRateList = new ArrayList<>();
-        for (int i = 0; i < 12; i++) {
+        for (int i = 11; i >= 0; i--) {
             growthRateList.add(productOrderService.calculateMonthSalesIncreaseRate(branch, today.minusMonths(i)));
         }
         return growthRateList;
@@ -165,7 +165,7 @@ public class BranchSalesService {
         LocalDate today = LocalDate.now();
         List<Long> salesList = new ArrayList<>();
         // 최근 12개월 동안의 매출을 조회
-        for (int i = 0; i < 12; i++) {
+        for (int i = 11; i >= 0; i++) {
             LocalDate startDate = today.minusMonths(i).withDayOfMonth(1);
             LocalDate endDate = today.minusMonths(i).withDayOfMonth(today.minusMonths(i).lengthOfMonth());
             long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
@@ -188,7 +188,7 @@ public class BranchSalesService {
         LocalDate today = LocalDate.now();
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 4; i >= 0; i--) {
             List<LocalDate> dates = utils.getWeekDates(today.minusWeeks(i));
             LocalDate startDate = dates.get(0);
             LocalDate endDate = dates.get(1);
@@ -239,5 +239,27 @@ public class BranchSalesService {
             growthRateList.add(productOrderService.calculateDaySalesIncreaseRate(branch, today.minusDays(i)));
         }
         return growthRateList;
+    }
+
+    /**
+     * 전체 주문 데이터에 대한 월간 쿠폰 사용 여부에 따른 매출 비율을 조회합니다.
+     *
+     * @return 쿠폰 사용 매출과 미사용 매출을 담은 Map 객체
+     *         - "withCouponSales": 쿠폰 사용 매출
+     *         - "withoutCouponSales": 쿠폰 미사용 매출
+     * @throws CustomException 지점 ID가 존재하지 않는 경우 발생
+     */
+    public Map<String, Object> getSalesRatioWithAndWithoutCouponThisMonthAll() {
+        LocalDate today = LocalDate.now();
+        long couponTotalAmount = productOrderService.getTotalCouponAmountForMonthAll(today);
+        long totalSales = productOrderService.getTotalSalesForMonthAll(today);
+
+        if(totalSales == 0) {
+            return Map.of("withCouponSales", 0.0, "withoutCouponSales", 0.0);
+        }
+
+        double withCouponSales = (double) couponTotalAmount / totalSales * 100;
+        double withoutCouponSales = 100 - withCouponSales;
+        return Map.of("withCouponSales", withCouponSales, "withoutCouponSales", withoutCouponSales);
     }
 }
