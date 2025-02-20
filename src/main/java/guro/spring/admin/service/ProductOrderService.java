@@ -364,11 +364,7 @@ public class ProductOrderService {
      * @return 지점의 주문 내역을 담은 Page 객체
      */
     public Page<ProductOrder> getOrders(Pageable pageable, Branch branch, LocalDate startDate, LocalDate endDate) {
-        if (startDate == null || endDate == null) {
-            return getOrdersFromBranch(pageable, branch);
-        } else {
-            return getOrdersFromBranchBetweenDates(pageable, branch, startDate, endDate);
-        }
+        return getOrdersFromBranchBetweenDates(pageable, branch, startDate, endDate);
     }
 
     /**
@@ -420,5 +416,13 @@ public class ProductOrderService {
         } catch (ArithmeticException e) {
             return 0.0;
         }
+    }
+
+    public Page<ProductOrder> getOrders(Pageable pageable, LocalDate startDate, LocalDate endDate) {
+        return getOrdersBetweenDates(pageable, startDate, endDate);
+    }
+
+    public Page<ProductOrder> getOrders(Pageable pageable, Branch branch) {
+        return getOrdersFromBranch(pageable, branch);
     }
 }

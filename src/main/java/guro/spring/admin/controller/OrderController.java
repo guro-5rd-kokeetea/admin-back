@@ -110,8 +110,8 @@ public class OrderController {
     public ResponseEntity<?> getOrdersByBranchId(
             @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable,
             @ModelAttribute @Valid BranchIdReq req,
-            @RequestParam("startDate") LocalDate startDate,
-            @RequestParam("endDate") LocalDate endDate) {
+            @RequestParam(name = "startDate", required = false) LocalDate startDate,
+            @RequestParam(name = "endDate", required = false) LocalDate endDate) {
         return ResponseEntity.ok(boService.getOrdersFromConditions(pageable, req.branchId(), startDate, endDate));
     }
 
@@ -137,9 +137,9 @@ public class OrderController {
     @GetMapping("/all")
     public ResponseEntity<?> getOrdersByBranchName(
             @PageableDefault(size = 10, page = 0, sort = "date", direction = Sort.Direction.DESC) Pageable pageable,
-            @RequestParam("startDate") LocalDate startDate,
-            @RequestParam("endDate") LocalDate endDate,
-            @RequestParam("branchName") String branchName) {
+            @RequestParam(name = "startDate", required = false) LocalDate startDate,
+            @RequestParam(name = "endDate", required = false) LocalDate endDate,
+            @RequestParam(name = "branchName", required = false) String branchName) {
         return ResponseEntity.ok(boService.getOrdersFromConditionsForAdmin(pageable, startDate, endDate, branchName));
     }
 }

@@ -37,7 +37,14 @@ public class BranchOrderService {
     public OrderResponse getOrdersFromConditions(
             Pageable pageable, long branchId, LocalDate startDate, LocalDate endDate) {
         Branch branch = branchService.findBranchIdOrException(branchId);
-        Page<ProductOrder> productOrders = productOrderService.getOrders(pageable, branch, startDate, endDate);
+        boolean dateNull = startDate == null || endDate == null;
+        Page<ProductOrder> productOrders;
+        if(dateNull) {
+            productOrders = productOrderService.getOrders(pageable, branch);
+        }
+        else {
+            productOrders = productOrderService.getOrders(pageable, branch, startDate, endDate);
+        }
         return convertProductOrdersToResponse(productOrders);
     }
 
@@ -56,17 +63,22 @@ public class BranchOrderService {
             Pageable pageable, LocalDate startDate, LocalDate endDate, String branchName) {
         Branch branch = branchService.getBranchByName(branchName);
         Page<ProductOrder> orders;
+        boolean branchNull = branch == null;
+        boolean dateNull = startDate == null || endDate == null;
 
-        // 지점명이 존재하는 경우 해당 지점의 주문을 조회
-        if (branch != null) {
-            orders = productOrderService.getOrders(pageable, branch, startDate, endDate);
-        } else {
-            if (startDate == null || endDate == null) {
-                orders = productOrderService.getOrders(pageable);
-            } else {
-                orders = productOrderService.getOrdersBetweenDates(pageable, startDate, endDate);
-            }
+        if(branchNull && dateNull) {
+            orders = productOrderService.getOrders(pageable);
         }
+        else if(branchNull) {
+            orders = productOrderService.getOrders(pageable, startDate, endDate);
+        }
+        else if(dateNull) {
+            orders = productOrderService.getOrders(pageable, branch);
+        }
+        else {
+            orders = productOrderService.getOrders(pageable, branch, startDate, endDate);
+        }
+
         return convertProductOrdersToResponse(orders);
     }
 
