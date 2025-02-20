@@ -44,14 +44,12 @@ public class ProductBranchService {
     }
 
     /**
-     * 주어진 지점 ID와 제품 ID에 따라 제품의 가용성을 업데이트합니다.
-     * 제품이 지점에서 사용 불가능한 경우, 사용 가능하도록 설정하고,
-     * 사용 가능한 경우, 사용 불가능하도록 설정합니다.
+     * 특정 지점에서 제품의 가용성을 업데이트합니다.
+     * 제품이 현재 지점에서 사용 불가능으로 표시된 경우, 사용 가능으로 표시됩니다.
+     * 제품이 현재 사용 가능한 경우, 사용 불가능으로 표시됩니다.
      *
-     * @param branchId  지점의 ID
-     * @param productId 제품의 ID
-     * @throws BranchNotFoundException  지점 ID에 해당하는 지점을 찾을 수 없는 경우
-     * @throws ProductNotFoundException 제품 ID에 해당하는 제품을 찾을 수 없는 경우
+     * @param branchId 가용성을 업데이트할 지점의 ID
+     * @param productId 가용성을 업데이트할 제품의 ID
      */
     @Transactional
     public void updateProductAvailability(long branchId, long productId) {
