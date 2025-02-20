@@ -53,7 +53,7 @@ public class BranchSalesService {
     public List<Long> getSalesTrend7Days(long branchId) {
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
-        for (int i = 0; i < 7; i++) {
+        for (int i = 6; i >= 0; i--) {
             LocalDate date = LocalDate.now().minusDays(i);
             long totalSales = productOrderService.getDayTotalSalesFromBranch(branch, date);
             salesList.add(totalSales);
@@ -188,7 +188,7 @@ public class BranchSalesService {
         LocalDate today = LocalDate.now();
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 4; i >= 0; i--) {
             List<LocalDate> dates = utils.getWeekDates(today.minusWeeks(i));
             LocalDate startDate = dates.get(0);
             LocalDate endDate = dates.get(1);
