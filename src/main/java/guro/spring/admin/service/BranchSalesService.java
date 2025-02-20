@@ -165,7 +165,7 @@ public class BranchSalesService {
         LocalDate today = LocalDate.now();
         List<Long> salesList = new ArrayList<>();
         // 최근 12개월 동안의 매출을 조회
-        for (int i = 0; i < 12; i++) {
+        for (int i = 11; i >= 0; i++) {
             LocalDate startDate = today.minusMonths(i).withDayOfMonth(1);
             LocalDate endDate = today.minusMonths(i).withDayOfMonth(today.minusMonths(i).lengthOfMonth());
             long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
