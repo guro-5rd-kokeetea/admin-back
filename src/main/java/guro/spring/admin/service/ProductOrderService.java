@@ -425,4 +425,24 @@ public class ProductOrderService {
     public Page<ProductOrder> getOrders(Pageable pageable, Branch branch) {
         return getOrdersFromBranch(pageable, branch);
     }
+
+    /**
+     * 전체 주문 데이터에 대해 특정 월의 쿠폰 사용 금액을 조회합니다.
+     *
+     * @param date   쿠폰 사용 금액을 조회할 월(년도와 월 정보 사용)
+     * @return 해당 월의 총 쿠폰 사용 금액
+     */
+    public long getTotalCouponAmountForMonthAll(LocalDate date) {
+        return productOrderRepo.getTotalCouponAmountForMonthAll(date);
+    }
+
+    /**
+     * 전체 주문 데이터에 대해 특정 월의 총 매출액을 조회합니다.
+     *
+     * @param date   매출을 조회할 월 (년도와 월 정보 사용)
+     * @return 해당 월의 총 매출액을 long 값으로 반환
+     */
+    public long getTotalSalesForMonthAll(LocalDate date) {
+        return productOrderRepo.getTotalSalesForMonthAll(date).orElse(0L);
+    }
 }

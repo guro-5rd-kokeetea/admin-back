@@ -55,7 +55,7 @@ public class OrderController {
     }
 
     /**
-     * 29번
+     * 29번(지점)
      * 쿠폰 사용 유무에 따른 매출 비율을 조회합니다.
      *
      * @param req 지점 ID를 포함하는 요청 객체
@@ -64,6 +64,17 @@ public class OrderController {
     @GetMapping("/coupon/uses-ratio")
     public ResponseEntity<?> getSalesRatioWithAndWithoutCoupon(@ModelAttribute @Valid BranchIdReq req) {
         return ResponseEntity.ok(bsService.getSalesRatioWithAndWithoutCouponThisMonth(req.branchId()));
+    }
+
+    /**
+     * 29번(본사)
+     * 전체 주문 데이터의 쿠폰 사용 유무에 따른 매출 비율을 조회합니다.
+     *
+     * @return 쿠폰 사용/미사용 매출 비율을 담은 ResponseEntity (HTTP 상태 코드 200 OK)
+     */
+    @GetMapping("/coupon/uses-ratio/all")
+    public ResponseEntity<?> getSalesRatioWithAndWithoutCoupon() {
+        return ResponseEntity.ok(bsService.getSalesRatioWithAndWithoutCouponThisMonthAll());
     }
 
     /**

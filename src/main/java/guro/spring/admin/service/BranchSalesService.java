@@ -240,4 +240,26 @@ public class BranchSalesService {
         }
         return growthRateList;
     }
+
+    /**
+     * 전체 주문 데이터에 대한 월간 쿠폰 사용 여부에 따른 매출 비율을 조회합니다.
+     *
+     * @return 쿠폰 사용 매출과 미사용 매출을 담은 Map 객체
+     *         - "withCouponSales": 쿠폰 사용 매출
+     *         - "withoutCouponSales": 쿠폰 미사용 매출
+     * @throws CustomException 지점 ID가 존재하지 않는 경우 발생
+     */
+    public Map<String, Object> getSalesRatioWithAndWithoutCouponThisMonthAll() {
+        LocalDate today = LocalDate.now();
+        long couponTotalAmount = productOrderService.getTotalCouponAmountForMonthAll(today);
+        long totalSales = productOrderService.getTotalSalesForMonthAll(today);
+
+        if(totalSales == 0) {
+            return Map.of("withCouponSales", 0.0, "withoutCouponSales", 0.0);
+        }
+
+        double withCouponSales = (double) couponTotalAmount / totalSales * 100;
+        double withoutCouponSales = 100 - withCouponSales;
+        return Map.of("withCouponSales", withCouponSales, "withoutCouponSales", withoutCouponSales);
+    }
 }
