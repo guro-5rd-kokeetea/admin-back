@@ -24,15 +24,16 @@ public class ProductBranchService {
         List<ProductUnavailable> unavailableProducts = puService.getUnavailableProductsByBranch(branch);
 
         return products.stream()
-            .map(product -> {
-                boolean isUnavailable = unavailableProducts.stream()
-                    .anyMatch(unavailableProduct -> unavailableProduct.getProduct().equals(product));
-                return ProductDetailsResponse.builder()
-                .productName(product.getName())
-                .imageUrl(product.getImage())
-                .unavailable(isUnavailable)
-                .build();
-            }).toList();
+                .map(product -> {
+                    boolean isUnavailable = unavailableProducts.stream()
+                            .anyMatch(unavailableProduct -> unavailableProduct.getProduct().equals(product));
+                    return ProductDetailsResponse.builder()
+                            .productId(product.getId())
+                            .productName(product.getName())
+                            .imageUrl(product.getImage())
+                            .unavailable(isUnavailable)
+                            .build();
+                }).toList();
     }
 
     @Transactional
@@ -40,10 +41,9 @@ public class ProductBranchService {
         Branch branch = branchService.findBranchIdOrException(branchId);
         Product product = productService.getProductById(productId);
         ProductUnavailable isUnavailable = puService.checkProductAvailabilityInBranch(product, branch);
-        if(isUnavailable != null) {
+        if (isUnavailable != null) {
             puService.removeProductUnavailable(isUnavailable);
-        }
-        else {
+        } else {
             puService.markProductUnavailable(branch, product);
         }
     }
