@@ -59,6 +59,12 @@ public class BranchInventoryService {
         }
     }
 
+    /**
+     * 주어진 지점과 재료 목록을 사용하여 지점 재고를 초기화합니다.
+     *
+     * @param branch 초기화할 지점
+     * @param ingredients 초기화할 재료 목록
+     */
     @Transactional
     public void initializeBranchInventories(Branch branch, List<Ingredient> ingredients) {
         List<BranchInventory> branchInventories = new ArrayList<>();

@@ -27,8 +27,8 @@ public class StockOrderService {
     @Transactional(readOnly = true)
     public Page<StockOrderRepoDTO.StockOrders> getStockOrders(Branch branch, Pageable pageable) {
         return (branch != null)
-                ? stockOrderRepo.findStockOrdersByBranch(branch, pageable)  // 특정 지점 발주 내역 조회
-                : stockOrderRepo.findAllStockOrders(pageable);   // 전체 지점 발주 내역 조회 (본사)
+                ? stockOrderRepo.findStockOrdersByBranch(branch, pageable) // 특정 지점 발주 내역 조회
+                : stockOrderRepo.findAllStockOrders(pageable); // 전체 지점 발주 내역 조회 (본사)
     }
 
     /**
@@ -62,6 +62,12 @@ public class StockOrderService {
         stockOrderRepo.save(stockOrder);
     }
 
+    /**
+     * 발주 승인 (본사만 가능)
+     * 
+     * @param stockOrder 승인할 발주 내역
+     * @throws CustomException 발주 상태가 대기가 아닌 경우
+     */
     @Transactional
     public void approveStockOrder(StockOrder stockOrder) {
         if (stockOrder.getStockOrderStatus() != StockOrderStatus.대기) { // 발주 상태가 대기일 때만 승인 가능
@@ -72,11 +78,23 @@ public class StockOrderService {
         stockOrderRepo.save(stockOrder);
     }
 
+    /**
+     * ID로 발주 내역을 조회합니다.
+     *
+     * @param id 조회할 발주 내역의 ID
+     * @return 지정된 ID를 가진 발주 내역
+     * @throws CustomException 지정된 ID를 가진 발주 내역을 찾을 수 없는 경우
+     */
     public StockOrder getStockOrderById(long id) {
         return stockOrderRepo.findById(id)
                 .orElseThrow(() -> new CustomException(ErrorEnum.STOCK_ORDER_NOT_FOUND));
     }
 
+    /**
+     * 주어진 ID를 사용하여 재고 주문을 삭제합니다.
+     *
+     * @param id 삭제할 재고 주문의 ID
+     */
     @Transactional
     public void deleteStockOrderById(long id) {
         StockOrder stockOrder = getStockOrderById(id);

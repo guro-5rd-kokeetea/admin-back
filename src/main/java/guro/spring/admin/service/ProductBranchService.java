@@ -18,6 +18,13 @@ public class ProductBranchService {
     private final ProductService productService;
     private final ProductUnavailableService puService;
 
+    /**
+     * 주어진 지점 ID에 해당하는 제품 상세 정보를 반환합니다.
+     *
+     * @param branchId 지점의 ID
+     * @return 지점에 해당하는 제품 상세 정보 리스트
+     * @throws BranchNotFoundException 지점 ID에 해당하는 지점을 찾을 수 없는 경우
+     */
     public List<ProductDetailsResponse> getProductDetailsByBranch(long branchId) {
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Product> products = productService.fetchAllProducts();
@@ -36,6 +43,16 @@ public class ProductBranchService {
                 }).toList();
     }
 
+    /**
+     * 주어진 지점 ID와 제품 ID에 따라 제품의 가용성을 업데이트합니다.
+     * 제품이 지점에서 사용 불가능한 경우, 사용 가능하도록 설정하고,
+     * 사용 가능한 경우, 사용 불가능하도록 설정합니다.
+     *
+     * @param branchId  지점의 ID
+     * @param productId 제품의 ID
+     * @throws BranchNotFoundException  지점 ID에 해당하는 지점을 찾을 수 없는 경우
+     * @throws ProductNotFoundException 제품 ID에 해당하는 제품을 찾을 수 없는 경우
+     */
     @Transactional
     public void updateProductAvailability(long branchId, long productId) {
         Branch branch = branchService.findBranchIdOrException(branchId);

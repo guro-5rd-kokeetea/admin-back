@@ -82,6 +82,12 @@ public class BranchOrderService {
         return convertProductOrdersToResponse(orders);
     }
 
+    /**
+     * 주어진 페이지의 ProductOrder 객체들을 OrderResponse 객체로 변환합니다.
+     *
+     * @param page ProductOrder 객체들의 페이지
+     * @return 변환된 OrderResponse 객체
+     */
     public OrderResponse convertProductOrdersToResponse(Page<ProductOrder> page) {
         List<ProductOrder> productOrders = page.getContent();
         List<OrderResponse.Orders> orderList = new ArrayList<>();

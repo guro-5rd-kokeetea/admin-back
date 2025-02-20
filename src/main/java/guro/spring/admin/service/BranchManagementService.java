@@ -17,6 +17,11 @@ public class BranchManagementService {
     private final BranchInventoryService biService;
     private final IngredientService ingredientService;
 
+    /**
+     * 새로운 지점을 등록합니다.
+     *
+     * @param req 지점 등록 요청 객체
+     */
     @Transactional
     public void newBranch(BranchRegisterReq req) {
         Branch branch = branchService.registerBranch(req);

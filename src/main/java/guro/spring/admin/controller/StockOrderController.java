@@ -129,6 +129,15 @@ public class StockOrderController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * 43. 발주 삭제
+     * DELETE /api/stock-orders/{stockOrderId}
+     * 
+     * 주어진 발주 ID에 해당하는 발주를 삭제합니다.
+     *
+     * @param stockOrderId 삭제할 발주의 ID
+     * @return ResponseEntity 객체로 삭제 성공 여부를 반환합니다.
+     */
     @DeleteMapping("/{stockOrderId}")
     public ResponseEntity<?> deleteStockOrder(@PathVariable("stockOrderId") long stockOrderId) {
         stockOrderService.deleteStockOrderById(stockOrderId);

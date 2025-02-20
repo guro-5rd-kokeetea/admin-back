@@ -20,6 +20,12 @@ public class ProductUnavailableService {
         return productUnavailableRepo.findAllByBranch(branch);
     }   
 
+    /**
+     * 주어진 지점과 제품을 사용 불가 상태로 표시합니다.
+     *
+     * @param branch 사용 불가 상태로 표시할 지점
+     * @param product 사용 불가 상태로 표시할 제품
+     */
     @Transactional
     public void markProductUnavailable(Branch branch, Product product) {
         ProductUnavailable productUnavailable = ProductUnavailable.builder()
