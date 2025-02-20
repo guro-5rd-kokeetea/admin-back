@@ -19,11 +19,11 @@ public class ProductBranchService {
     private final ProductUnavailableService puService;
 
     /**
-     * 주어진 지점 ID에 해당하는 제품 상세 정보를 반환합니다.
+     * 특정 지점에 대한 모든 제품의 세부 정보를 검색하고, 해당 제품의 가용 상태를 포함합니다.
      *
-     * @param branchId 지점의 ID
-     * @return 지점에 해당하는 제품 상세 정보 리스트
-     * @throws BranchNotFoundException 지점 ID에 해당하는 지점을 찾을 수 없는 경우
+     * @param branchId 제품 세부 정보를 검색할 지점의 ID
+     * @return 제품 세부 정보와 가용 상태를 포함하는 {@link ProductDetailsResponse} 목록
+     * @throws CustomException 주어진 ID의 지점을 찾을 수 없는 경우
      */
     public List<ProductDetailsResponse> getProductDetailsByBranch(long branchId) {
         Branch branch = branchService.findBranchIdOrException(branchId);
