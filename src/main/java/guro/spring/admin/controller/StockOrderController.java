@@ -1,17 +1,22 @@
 package guro.spring.admin.controller;
 
 import guro.spring.admin.dto.req.StockOrderReq;
+import guro.spring.admin.dto.resp.StockOrdersResponse;
 import guro.spring.admin.service.OrderManagementService;
 import guro.spring.admin.service.StockOrderManagementService;
 import guro.spring.admin.service.StockOrderProcessingService;
 import guro.spring.admin.service.StockOrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import guro.spring.admin.dto.repo.StockOrderRepoDTO.StockOrders;
 import guro.spring.admin.dto.req.BranchIdReq;
 
 @RequestMapping("/api/stock-orders")
@@ -74,7 +79,11 @@ public class StockOrderController {
     @GetMapping("/all")
     public ResponseEntity<?> getStockOrdersAll(
             @PageableDefault(size = 10, page = 0, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        return ResponseEntity.ok(stockOrderService.getStockOrders(null, pageable));
+        Page<StockOrders> page = stockOrderService.getStockOrders(null, pageable);
+        return ResponseEntity.ok(StockOrdersResponse.builder()
+                .stockOrders(page.getContent())
+                .totalPage(page.getTotalPages())
+                .build());
     }
 
     /**
