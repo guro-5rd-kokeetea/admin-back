@@ -17,7 +17,8 @@ public record OrderResponse(
     public static record Orders(
         long id,
         LocalDateTime date,
-        int price
+        int price,
+        String branchName
     ) {
     }
 }

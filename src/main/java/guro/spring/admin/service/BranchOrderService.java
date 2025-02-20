@@ -96,6 +96,7 @@ public class BranchOrderService {
                 .id(productOrder.getId())
                 .date(productOrder.getDate())
                 .price(productOrder.getBilledAmount())
+                .branchName(productOrder.getBranch().getName())
                 .build();
             orderList.add(order);
         }

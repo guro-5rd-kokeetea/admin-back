@@ -39,6 +39,7 @@ public class CallService {
         }
         String msg = call.getMessage();
         call.setMessage("");
+        notifyAll();
         return CompletableFuture.completedFuture(msg);
     }
 }
