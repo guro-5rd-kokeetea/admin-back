@@ -9,6 +9,7 @@ import guro.spring.admin.dto.resp.ProductDetailsResponse;
 import guro.spring.admin.entity.Branch;
 import guro.spring.admin.entity.Product;
 import guro.spring.admin.entity.ProductUnavailable;
+import guro.spring.admin.exception.CustomException;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -48,8 +49,9 @@ public class ProductBranchService {
      * 제품이 현재 지점에서 사용 불가능으로 표시된 경우, 사용 가능으로 표시됩니다.
      * 제품이 현재 사용 가능한 경우, 사용 불가능으로 표시됩니다.
      *
-     * @param branchId 가용성을 업데이트할 지점의 ID
+     * @param branchId  가용성을 업데이트할 지점의 ID
      * @param productId 가용성을 업데이트할 제품의 ID
+     * @throws CustomException 주어진 ID의 지점이나 제품을 찾을 수 없는 경우
      */
     @Transactional
     public void updateProductAvailability(long branchId, long productId) {
