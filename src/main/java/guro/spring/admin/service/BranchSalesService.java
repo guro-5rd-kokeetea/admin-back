@@ -146,7 +146,7 @@ public class BranchSalesService {
         LocalDate today = LocalDate.now();
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Double> growthRateList = new ArrayList<>();
-        for (int i = 0; i < 12; i++) {
+        for (int i = 11; i >= 0; i--) {
             growthRateList.add(productOrderService.calculateMonthSalesIncreaseRate(branch, today.minusMonths(i)));
         }
         return growthRateList;
