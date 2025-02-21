@@ -177,10 +177,10 @@ public class SalesController {
     }
 
     /**
-     * 10. 금년 1~12월의 매출
+     * 10. 작년 1~12월의 매출
      * GET/api/sales/monthly?{param}
      * @param request 지점 ID를 포함하는 요청 객체
-     * @return 해당 지점의 금년 1~12월의 매출
+     * @return 해당 지점의 작년 1~12월의 매출
      */
     @GetMapping("/monthly")
     public ResponseEntity<?> getMonthlySales(@ModelAttribute @Valid BranchIdReq request) {
@@ -188,9 +188,9 @@ public class SalesController {
     }
 
     /**
-     * 10. 금년 1~12월의 매출(본사)
+     * 10. 작년 1~12월의 매출(본사)
      * GET/api/sales/monthly/all
-     * @return 본사의 금년 1~12월의 매출
+     * @return 본사의 작년 1~12월의 매출
      */
     @GetMapping("/monthly/all")
     public ResponseEntity<?> getMonthlySales() {

@@ -182,7 +182,7 @@ public class ProductOrderService {
         LocalDate today = LocalDate.now();
         List<Long> yearlySales = new ArrayList<>();
         for (int i = 1; i <= 12; i++) {
-            LocalDate date = LocalDate.of(today.getYear(), i, 1);
+            LocalDate date = LocalDate.of(today.getYear()-1, i, 1);
             long sales = getMonthTotalSales(date);
             yearlySales.add(sales);
         }

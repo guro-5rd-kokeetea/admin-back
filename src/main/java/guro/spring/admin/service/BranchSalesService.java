@@ -214,7 +214,7 @@ public class BranchSalesService {
         List<Long> salesList = new ArrayList<>();
         for (int i = 1; i <= 12; i++) {
             // utils.getMonthDates 사용
-            List<LocalDate> dates = utils.getMonthDates(today.getYear(), i);
+            List<LocalDate> dates = utils.getMonthDates(today.getYear()-1, i);
             LocalDate startDate = dates.get(0);
             LocalDate endDate = dates.get(1);
             long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
