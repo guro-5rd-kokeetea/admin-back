@@ -62,7 +62,6 @@ public class JwtFilterChain extends OncePerRequestFilter {
     private Branch validateToken(String token) {
         // check token is valid
         // and branch is valid
-        log.info("validateToken: {}", token);
         return branchRepo.findByEmail(jwtUtil.getEmail(token)).orElse(null);
     }
 
