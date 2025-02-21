@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class CallService {
-
     private final BlockingQueue<String> messageQueue = new LinkedBlockingQueue<>();
 
     public void newCall(String message) {
