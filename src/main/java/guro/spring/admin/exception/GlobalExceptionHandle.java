@@ -83,6 +83,17 @@ public class GlobalExceptionHandle {
                         "필수 파라미터가 누락되었습니다"));
     }
 
+    // 인증되지 않은 사용자 접근 예외 처리
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErrorResp> handleAccessDeniedException(org.springframework.security.access.AccessDeniedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResp(
+                        HttpStatus.FORBIDDEN.value(),
+                        "ACCESS_DENIED",
+                        "접근이 거부되었습니다"));
+    }
+
     // customexception 처리
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResp> handleCustomException(CustomException ex) {
