@@ -128,7 +128,10 @@ public class ProductOrderService {
         if (lastMonthSales == 0) {
             return 0;
         }
-        return (double) (thisMonthSales - lastMonthSales) / (lastMonthSales / 100.0);
+        double ret = (double) (thisMonthSales - lastMonthSales) / (lastMonthSales / 100.0);
+
+        // ret 이 NaN이거나 무한대인 경우 0을 반환
+        return Double.isFinite(ret) ? ret : 0;
     }
 
     /**
@@ -392,7 +395,7 @@ public class ProductOrderService {
         // 매출 상승률
         try {
             double increasePercentage = (curMonthSales - prevMonthSales) / (prevMonthSales / 100.0);
-            return increasePercentage;
+            return Double.isFinite(increasePercentage) ? increasePercentage : 0;
         } catch (ArithmeticException e) {
             return 0;
         }
@@ -411,8 +414,8 @@ public class ProductOrderService {
         long prevDaySales = getDayTotalSalesFromBranch(branch, prevDate);
         long curDaySales = getDayTotalSalesFromBranch(branch, date);
         try {
-            double increasePercentage = (curDaySales - prevDaySales) / (prevDaySales / 100.0);
-            return increasePercentage;
+            double increasePercentage = (double) (curDaySales - prevDaySales) / (prevDaySales / 100.0);
+            return Double.isFinite(increasePercentage) ? increasePercentage : 0.0;
         } catch (ArithmeticException e) {
             return 0.0;
         }
