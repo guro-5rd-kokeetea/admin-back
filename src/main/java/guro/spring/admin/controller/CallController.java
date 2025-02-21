@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 @RequiredArgsConstructor
 @RequestMapping("/api/calls")
 @RestController
-@PreAuthorize("isAuthenticated()")
 public class CallController {
     private final CallService callService;
 
@@ -51,13 +50,13 @@ public class CallController {
      * @throws CustomException 브랜치 ID가 유효하지 않은 경우 발생
      */
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> getCall(@ModelAttribute @Valid BranchIdReq request) {
         if (request.branchId() != 2) {
             throw new CustomException(ErrorEnum.INVALID_BRANCH_ID);
         }
-        return ResponseEntity.ok(new CallMessage(callService.getMessage().join()));
+        return ResponseEntity.ok(new CallMessage(callService.getMessage()));
     }
-
     private record CallMessage(String message) {
     }
 }

@@ -1,45 +1,30 @@
 package guro.spring.admin.service;
 
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import guro.spring.admin.component.Call;
+import guro.spring.admin.exception.CustomException;
+import guro.spring.admin.exception.ErrorEnum;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class CallService {
-    private final Call call;
 
-    public synchronized void newCall(String message) {
-        call.setMessage(message);
-        notifyAll();
+    private final BlockingQueue<String> messageQueue = new LinkedBlockingQueue<>();
+
+    public void newCall(String message) {
+        messageQueue.offer(message); // 큐에 메시지 추가. 큐가 가득 차면 false 반환 (선택 사항)
     }
 
-    /**
-     * 비동기적으로 call 객체에서 메시지를 가져옵니다.
-     * 현재 메시지가 비어 있는 경우 메시지가 사용 가능할 때까지 대기합니다.
-     * 
-     * @return 가져온 메시지를 포함하는 CompletableFuture.
-     */
-    @Async
-    public synchronized CompletableFuture<String> getMessage() {
-        while (true) {
-            if (call.getMessage().isEmpty()) {
-                try {
-                    wait();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            } else {
-                break;
-            }
+    public String getMessage() {
+        try {
+            return messageQueue.take(); // 큐에서 메시지를 가져옴. 큐가 비어있으면 대기.
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new CustomException(ErrorEnum.INTERRUPTED);
         }
-        String msg = call.getMessage();
-        call.setMessage("");
-        notifyAll();
-        return CompletableFuture.completedFuture(msg);
     }
 }
