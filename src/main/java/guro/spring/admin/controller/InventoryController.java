@@ -1,6 +1,7 @@
 package guro.spring.admin.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import guro.spring.admin.dto.req.BranchIdReq;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/inventories")
 @RequiredArgsConstructor
+@PreAuthorize("isAuthenticated()")
 public class InventoryController {
     private final InventoryManagementService inventoryManagementService;
     private final BranchInventoryService branchInventoryService;
