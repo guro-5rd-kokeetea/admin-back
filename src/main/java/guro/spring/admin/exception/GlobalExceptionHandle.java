@@ -86,8 +86,8 @@ public class GlobalExceptionHandle {
     // customexception 처리
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResp> handleCustomException(CustomException ex) {
-        ex.printStackTrace();
         String errMessage = ex.getMessage().equals("") ? ex.getErrorEnum().message : ex.getMessage();
+        log.info("CustomException: {}: {}", ex.getErrorEnum().status, errMessage);
         ErrorResp errorResp = new ErrorResp(ex.getErrorEnum().code, ex.getErrorEnum().status, errMessage);
         return ResponseEntity
                 .status(ex.getErrorEnum().code)
