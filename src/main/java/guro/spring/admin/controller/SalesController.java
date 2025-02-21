@@ -5,6 +5,7 @@ import java.util.List;
 
 import guro.spring.admin.service.ProductOrderService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/sales")
 @RequiredArgsConstructor
 @RestController
+@PreAuthorize("isAuthenticated()")
 public class SalesController {
     private final ProductOrderService productOrderService;
     private final BranchSalesService bsService;

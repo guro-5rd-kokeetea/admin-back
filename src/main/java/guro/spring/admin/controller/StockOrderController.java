@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import guro.spring.admin.dto.repo.StockOrderRepoDTO.StockOrders;
@@ -22,6 +23,7 @@ import guro.spring.admin.dto.req.BranchIdReq;
 @RequestMapping("/api/stock-orders")
 @RequiredArgsConstructor
 @RestController
+@PreAuthorize("isAuthenticated()")
 public class StockOrderController {
     private final StockOrderService stockOrderService;
     private final OrderManagementService orderManagementService;
