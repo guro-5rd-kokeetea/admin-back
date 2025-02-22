@@ -1,5 +1,6 @@
 package guro.spring.admin.service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +91,7 @@ public class BranchSalesService {
     public long getWeekTotalSales(long branchId) {
         LocalDate today = LocalDate.now();
         // 이번주의 시작 날짜 (일요일)
-        LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue());
+        LocalDate startDate = today.with(DayOfWeek.SUNDAY);
         // 이번주의 끝 날짜 (토요일)
         LocalDate endDate = startDate.plusDays(6);
         Branch branch = branchService.findBranchIdOrException(branchId);

@@ -1,5 +1,6 @@
 package guro.spring.admin;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +53,7 @@ public class Utils {
      */
     public List<LocalDate> getWeekDates(LocalDate today) {
         List<LocalDate> dates = new ArrayList<>();
-        LocalDate startDate = today.minusDays(today.getDayOfWeek().getValue());
+        LocalDate startDate = today.with(DayOfWeek.SUNDAY);
         LocalDate endDate = startDate.plusDays(6);
         dates.add(startDate);
         dates.add(endDate);

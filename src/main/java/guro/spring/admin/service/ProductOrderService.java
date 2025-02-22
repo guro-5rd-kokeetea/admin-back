@@ -1,5 +1,6 @@
 package guro.spring.admin.service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -82,7 +83,7 @@ public class ProductOrderService {
      */
     public long getWeekTotalSales(LocalDate date) {
         // 이번주의 시작 날짜 (일요일)
-        LocalDate startDate = date.minusDays(date.getDayOfWeek().getValue());
+        LocalDate startDate = date.with(DayOfWeek.SUNDAY);
         // 이번주의 끝 날짜 (토요일)
         LocalDate endDate = startDate.plusDays(6);
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
