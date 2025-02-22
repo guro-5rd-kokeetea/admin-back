@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 public class BranchOrderService {
     private final BranchService branchService;
     private final ProductOrderService productOrderService;
+    private final SalesReportingService salesReportingService;
 
     /**
      * 11번(지점)
@@ -40,10 +41,10 @@ public class BranchOrderService {
         boolean dateNull = startDate == null || endDate == null;
         Page<ProductOrder> productOrders;
         if(dateNull) {
-            productOrders = productOrderService.getOrders(pageable, branch);
+            productOrders = salesReportingService.getOrders(pageable, branch);
         }
         else {
-            productOrders = productOrderService.getOrders(pageable, branch, startDate, endDate);
+            productOrders = salesReportingService.getOrders(pageable, branch, startDate, endDate);
         }
         return convertProductOrdersToResponse(productOrders);
     }
@@ -70,13 +71,13 @@ public class BranchOrderService {
             orders = productOrderService.getOrders(pageable);
         }
         else if(branchNull) {
-            orders = productOrderService.getOrders(pageable, startDate, endDate);
+            orders = salesReportingService.getOrders(pageable, startDate, endDate);
         }
         else if(dateNull) {
-            orders = productOrderService.getOrders(pageable, branch);
+            orders = salesReportingService.getOrders(pageable, branch);
         }
         else {
-            orders = productOrderService.getOrders(pageable, branch, startDate, endDate);
+            orders = salesReportingService.getOrders(pageable, branch, startDate, endDate);
         }
 
         return convertProductOrdersToResponse(orders);

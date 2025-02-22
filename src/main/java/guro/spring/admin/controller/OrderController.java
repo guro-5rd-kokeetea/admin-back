@@ -15,6 +15,7 @@ import guro.spring.admin.service.BranchBestsellerService;
 import guro.spring.admin.service.BranchOrderService;
 import guro.spring.admin.service.BranchSalesService;
 import guro.spring.admin.service.ProductOrderService;
+import guro.spring.admin.service.SalesReportingService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +31,7 @@ public class OrderController {
     private final BranchSalesService bsService;
     private final BranchOrderService boService;
     private final BranchBestsellerService bbsService;
+    private final SalesReportingService salesReportingService;
 
     /**
      * 33번
@@ -53,7 +55,7 @@ public class OrderController {
      */
     @GetMapping("/detail/{orderId}")
     public ResponseEntity<OrderDetailResp> getOrderDetail(@PathVariable("orderId") long orderId) {
-        return ResponseEntity.ok(productOrderService.getDetail(orderId));
+        return ResponseEntity.ok(salesReportingService.getDetail(orderId));
     }
 
     /**

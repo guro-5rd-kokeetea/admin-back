@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import guro.spring.admin.service.ProductOrderService;
+import guro.spring.admin.service.SalesReportingService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 public class SalesController {
     private final ProductOrderService productOrderService;
     private final BranchSalesService bsService;
+    private final SalesReportingService salesReportingService;
 
     /**
      * 37번
@@ -131,7 +134,7 @@ public class SalesController {
      */
     @GetMapping("/growth/this-month/all")
     public ResponseEntity<?> getThisMonthSalesGrowth() {
-        return ResponseEntity.ok(productOrderService.getMonthSalesIncreaseRate());
+        return ResponseEntity.ok(salesReportingService.getMonthSalesIncreaseRate());
     }
 
     /**
@@ -152,7 +155,7 @@ public class SalesController {
      */
     @GetMapping("/trend/12-month/all")
     public ResponseEntity<?> getSalesTrend12Months() {
-        return ResponseEntity.ok(productOrderService.getMonthlySales());
+        return ResponseEntity.ok(salesReportingService.getMonthlySales());
     }
 
     /**
@@ -173,7 +176,7 @@ public class SalesController {
      */
     @GetMapping("/trend/5-week/all")
     public ResponseEntity<?> getSalesTrend5Weeks() {
-        return ResponseEntity.ok(productOrderService.getWeeklySales());
+        return ResponseEntity.ok(salesReportingService.getWeeklySales());
     }
 
     /**
@@ -194,7 +197,7 @@ public class SalesController {
      */
     @GetMapping("/monthly/all")
     public ResponseEntity<?> getMonthlySales() {
-        return ResponseEntity.ok(productOrderService.getYearlySales());
+        return ResponseEntity.ok(salesReportingService.getYearlySales());
     }
 
     /**

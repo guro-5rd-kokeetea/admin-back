@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class BranchSalesService {
     private final ProductOrderService productOrderService;
     private final BranchService branchService;
+    private final SalesReportingService salesReportingService;
     private final Utils utils;
 
     /**
@@ -127,7 +128,7 @@ public class BranchSalesService {
     public double getMonthSalesIncreasePercentage(long branchId) {
         LocalDate today = LocalDate.now();
         Branch branch = branchService.findBranchIdOrException(branchId);
-        return productOrderService.calculateMonthSalesIncreaseRate(branch, today);
+        return salesReportingService.calculateMonthSalesIncreaseRate(branch, today);
     }
 
     /**
@@ -147,7 +148,7 @@ public class BranchSalesService {
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Double> growthRateList = new ArrayList<>();
         for (int i = 11; i >= 0; i--) {
-            growthRateList.add(productOrderService.calculateMonthSalesIncreaseRate(branch, today.minusMonths(i)));
+            growthRateList.add(salesReportingService.calculateMonthSalesIncreaseRate(branch, today.minusMonths(i)));
         }
         return growthRateList;
     }
@@ -236,7 +237,7 @@ public class BranchSalesService {
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Double> growthRateList = new ArrayList<>();
         for (int i = 6; i >= 0; i--) {
-            growthRateList.add(productOrderService.calculateDaySalesIncreaseRate(branch, today.minusDays(i)));
+            growthRateList.add(salesReportingService.calculateDaySalesIncreaseRate(branch, today.minusDays(i)));
         }
         return growthRateList;
     }
