@@ -26,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class Security {
     private final JwtFilterChain jwtFilterChain;
+    private final LoggingFilter loggingFilter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -33,7 +34,8 @@ public class Security {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(req -> req.anyRequest().permitAll())
-            .addFilterBefore(jwtFilterChain, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtFilterChain, UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(loggingFilter, JwtFilterChain.class);
 
         return http.build();
     }
