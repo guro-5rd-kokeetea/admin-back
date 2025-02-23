@@ -43,6 +43,7 @@ public enum ErrorEnum {
     ATTENDANCE_NOT_FOUND(404, "ATTENDANCE_NOT_FOUND", "근태를 찾을 수 없습니다."),
     INVALID_BRANCH_ID(400, "INVALID_BRANCH_ID", "유효하지 않은 지점입니다."),
     INTERRUPTED(500, "INTERRUPTED", "요청이 중단되었습니다."),
+    TIMEOUT(500, "TIMEOUT", "요청 시간이 초과되었습니다."),
     ;
 
     public final int code;
