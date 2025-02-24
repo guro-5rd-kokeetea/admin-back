@@ -20,6 +20,7 @@ public interface StockOrderRepo extends JpaRepository<StockOrder, Long> {
         )
         FROM StockOrder so
         WHERE so.branch = :branch
+        ORDER BY so.createdAt DESC
         """)
     Page<StockOrderRepoDTO.StockOrders> findStockOrdersByBranch(@Param("branch") Branch branch, Pageable pageable);
 
@@ -31,6 +32,13 @@ public interface StockOrderRepo extends JpaRepository<StockOrder, Long> {
             so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus, so.branch.name
         )
         FROM StockOrder so
+        ORDER BY 
+            CASE so.stockOrderStatus
+                WHEN '대기' THEN 0
+                WHEN '승인' THEN 1
+                WHEN '반려' THEN 2
+            END,
+        so.createdAt DESC
         """)
     Page<StockOrderRepoDTO.StockOrders> findAllStockOrders(Pageable pageable);
 }
