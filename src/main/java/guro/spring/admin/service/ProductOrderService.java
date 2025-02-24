@@ -1,6 +1,5 @@
 package guro.spring.admin.service;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -9,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import guro.spring.admin.Utils;
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.BestsellerStats;
 import guro.spring.admin.dto.repo.ProductOrderRepoDTO.QuarterlyIngredientUsageStats;
 import guro.spring.admin.entity.Branch;
@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProductOrderService {
     private final ProductOrderRepo productOrderRepo;
+    private final Utils utils;
 
     public ProductOrder getByIdOrException(long orderId) {
         return productOrderRepo.findById(orderId).orElseThrow(() -> new CustomException(ErrorEnum.ORDER_NOT_FOUND));
@@ -82,10 +83,11 @@ public class ProductOrderService {
      * @return 주어진 날짜가 속한 주의 총 매출액
      */
     public long getWeekTotalSales(LocalDate date) {
+        List<LocalDate> weekDates = utils.generateWeekDateRange(date);
         // 이번주의 시작 날짜 (일요일)
-        LocalDate startDate = date.with(DayOfWeek.SUNDAY);
+        LocalDate startDate = weekDates.get(0);
         // 이번주의 끝 날짜 (토요일)
-        LocalDate endDate = startDate.plusDays(6);
+        LocalDate endDate = weekDates.get(1);
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
     }
 
@@ -102,8 +104,6 @@ public class ProductOrderService {
         LocalDate endDate = date.withDayOfMonth(date.lengthOfMonth());
         return productOrderRepo.getSalesBetweenDates(startDate, endDate);
     }
-
-    
 
     /**
      * 특정 지점의 전체 주문 내역을 페이지네이션하여 조회합니다.
@@ -230,7 +230,7 @@ public class ProductOrderService {
     /**
      * 전체 주문 데이터에 대해 특정 월의 쿠폰 사용 금액을 조회합니다.
      *
-     * @param date   쿠폰 사용 금액을 조회할 월(년도와 월 정보 사용)
+     * @param date 쿠폰 사용 금액을 조회할 월(년도와 월 정보 사용)
      * @return 해당 월의 총 쿠폰 사용 금액
      */
     public long getTotalCouponAmountForMonthAll(LocalDate date) {
@@ -240,7 +240,7 @@ public class ProductOrderService {
     /**
      * 전체 주문 데이터에 대해 특정 월의 총 매출액을 조회합니다.
      *
-     * @param date   매출을 조회할 월 (년도와 월 정보 사용)
+     * @param date 매출을 조회할 월 (년도와 월 정보 사용)
      * @return 해당 월의 총 매출액을 long 값으로 반환
      */
     public long getTotalSalesForMonthAll(LocalDate date) {

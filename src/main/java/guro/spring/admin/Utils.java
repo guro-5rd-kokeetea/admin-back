@@ -2,6 +2,7 @@ package guro.spring.admin;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,9 +52,9 @@ public class Utils {
      *         index 0: 해당 주의 일요일 날짜
      *         index 1: 해당 주의 토요일 날짜
      */
-    public List<LocalDate> getWeekDates(LocalDate today) {
+    public List<LocalDate> generateWeekDateRange(LocalDate today) {
         List<LocalDate> dates = new ArrayList<>();
-        LocalDate startDate = today.with(DayOfWeek.SUNDAY);
+        LocalDate startDate = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
         LocalDate endDate = startDate.plusDays(6);
         dates.add(startDate);
         dates.add(endDate);

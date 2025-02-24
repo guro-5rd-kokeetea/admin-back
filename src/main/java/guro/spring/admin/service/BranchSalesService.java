@@ -1,6 +1,5 @@
 package guro.spring.admin.service;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -89,11 +88,11 @@ public class BranchSalesService {
      * @throws CustomException 지점 ID가 유효하지 않은 경우 발생
      */
     public long getWeekTotalSales(long branchId) {
-        LocalDate today = LocalDate.now();
+        List<LocalDate> weekDates = utils.generateWeekDateRange(LocalDate.now());
         // 이번주의 시작 날짜 (일요일)
-        LocalDate startDate = today.with(DayOfWeek.SUNDAY);
+        LocalDate startDate = weekDates.get(0);
         // 이번주의 끝 날짜 (토요일)
-        LocalDate endDate = startDate.plusDays(6);
+        LocalDate endDate = weekDates.get(1);
         Branch branch = branchService.findBranchIdOrException(branchId);
         long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
         return totalSales;
@@ -191,7 +190,7 @@ public class BranchSalesService {
         Branch branch = branchService.findBranchIdOrException(branchId);
         List<Long> salesList = new ArrayList<>();
         for (int i = 4; i >= 0; i--) {
-            List<LocalDate> dates = utils.getWeekDates(today.minusWeeks(i));
+            List<LocalDate> dates = utils.generateWeekDateRange(today.minusWeeks(i));
             LocalDate startDate = dates.get(0);
             LocalDate endDate = dates.get(1);
             long totalSales = productOrderService.getDateBetweenTotalSalesFromBranch(branch, startDate, endDate);
