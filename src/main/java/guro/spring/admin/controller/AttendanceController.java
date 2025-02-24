@@ -79,6 +79,7 @@ public class AttendanceController {
      * @return ResponseEntity 응답 엔티티
      */
     @PostMapping
+    @PreAuthorize("permitAll()")
     public ResponseEntity<?> updateAttendanceRecords(
             @RequestBody @Valid AttendanceUpdateReq attendanceUpdateReq) {
         attendanceManagementService.processAttendanceUpdates(attendanceUpdateReq);
