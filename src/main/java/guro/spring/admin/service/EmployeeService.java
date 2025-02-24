@@ -100,7 +100,7 @@ public class EmployeeService {
     }
 
     @Transactional
-    public void deductDailySalary(Employee employee) {
+    public void reduceDailySalary(Employee employee) {
         int originalSalary = employee.getPosition().getSalary();
 
         // 일급 구하기

@@ -228,7 +228,7 @@ public class AttendanceService {
      * @throws CustomException 근태 기록을 찾을 수 없는 경우
      */
     public Attendance findLatestAttendanceByEmployee(Employee employee) {
-        return attendanceRepo.findTopByEmployeeOrderById(employee)
+        return attendanceRepo.findTopByEmployeeOrderByCheckInTimeDesc(employee)
                 .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
     }
 
@@ -272,7 +272,7 @@ public class AttendanceService {
      * @throws CustomException 근태 기록을 찾을 수 없는 경우
      */
     private Attendance getLatestAttendance(Employee employee) {
-        return attendanceRepo.findTopByEmployeeOrderById(employee)
+        return attendanceRepo.findTopByEmployeeOrderByCheckInTimeDesc(employee)
                 .orElseThrow(() -> new CustomException(ErrorEnum.ATTENDANCE_NOT_FOUND));
     }
 

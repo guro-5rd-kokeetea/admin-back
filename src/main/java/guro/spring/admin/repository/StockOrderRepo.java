@@ -16,7 +16,7 @@ public interface StockOrderRepo extends JpaRepository<StockOrder, Long> {
      */
     @Query("""
         SELECT new guro.spring.admin.dto.repo.StockOrderRepoDTO$StockOrders(
-            so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus, NULL
+            so.id, so.createdAt, so.ingredient.name, so.quantity, so.payment, so.stockOrderStatus, so.branch.name
         )
         FROM StockOrder so
         WHERE so.branch = :branch

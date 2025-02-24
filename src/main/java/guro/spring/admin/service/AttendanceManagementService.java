@@ -59,7 +59,7 @@ public class AttendanceManagementService {
     private void deductSalaryForAbsence(Employee employee) {
         Attendance attendance = attendanceService.findLatestAttendanceByEmployee(employee);
         if (attendance.getStatus().equals(AttendanceStatus.결근)) {
-            employeeService.deductDailySalary(employee);
+            employeeService.reduceDailySalary(employee);
         }
     }
 
